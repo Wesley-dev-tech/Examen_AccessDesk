@@ -1125,10 +1125,15 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
 }
 
 /* Is er een venster open, dan staat de pagina erachter stil: enkel de inhoud van het venster schuift.
-   Op html en body allebei, want op een iPhone schuift anders toch de pagina mee. */
-html:has(.overlay),
-body:has(.overlay) {
-  overflow: hidden;
+   Enkel op een toestel met een muis. Op een aanraakscherm NIET: Safari op een iPhone (iOS 26) negeert dit
+   toch, en verbergt dan zijn werkbalk zonder de pagina mee te schuiven, waardoor een tik op een knop
+   een paar centimeter ernaast terechtkomt (de knoppen leken niet te werken). Daar houdt overscroll-behavior
+   op .overlay en .dialog-body het scrollen binnen het venster. */
+@media (hover: hover) and (pointer: fine) {
+  html:has(.overlay),
+  body:has(.overlay) {
+    overflow: hidden;
+  }
 }
 
 .dialog {

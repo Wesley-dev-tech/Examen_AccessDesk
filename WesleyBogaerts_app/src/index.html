@@ -5,6 +5,13 @@
   <title>AccessDesk</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- iPhone en iPad: niet automatisch inzoomen als je een veld aantikt (dat doet Safari bij tekst kleiner dan 16px)
+       en daarna blijven hangen. Met twee vingers zoomen blijft op een iPhone gewoon werken; andere toestellen blijven ongemoeid. -->
+  <script>
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
+      document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1');
+    }
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Ook als .ico en als PNG: oudere browsers, iOS (beginscherm) en Vercel (projecticoon) lezen geen SVG -->
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
