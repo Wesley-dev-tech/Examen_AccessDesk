@@ -72,6 +72,7 @@ To put the project online for free, without a server of my own, it now runs on S
 | - | the API connects with its own database role `accessdesk_api` | it owns the tables and has no other rights |
 | - | `DEMO_MODE`, `CRON_SECRET` and `GET /cron/reset` | the demo rules above and the nightly reset (Vercel Cron, see `WesleyBogaerts_api/vercel.json`) |
 | fixed dates in the test data | dates shifted to today when the data is loaded | every badge keeps the same status (active, expired, not yet valid) on any day |
+| a website in the browser | a PWA: `site.webmanifest`, the Angular service worker (`ngsw-config.json`) and `AppUpdates` | installable on desktop and mobile, starts fast and also without a network, and switches to a new version by itself; the API never goes through the cache, so every answer comes straight from the server for the user who is logged in |
 
 `database.sql` is the only database script: it creates all tables and the test data, and running it again brings back the original data.
 

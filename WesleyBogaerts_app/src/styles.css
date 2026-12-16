@@ -16,6 +16,13 @@
   --bs-emphasis-color: var(--color-ink);
   --bs-secondary-color: var(--color-ink);
   --bs-heading-color: var(--color-ink);
+
+  /* De veilige zones van de geïnstalleerde app op een iPhone of iPad: de statusbalk bovenaan, de notch opzij en de
+     home-balk onderaan. Overal waar die er niet zijn (browser, desktop, Android) is elke zone 0. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
 }
 
 /* Alles schaalt mee met het scherm: alle maten in de app zijn rem, 1rem volgt --root-size */
@@ -1118,7 +1125,9 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: var(--space-4);
+  /* 16 px rondom, plus de veilige zones: een venster komt nooit onder de statusbalk of de home-balk */
+  padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
+           calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
   background: rgb(19 41 75 / 0.6);
   /* Scrol je tot het einde van het venster, dan schuift de pagina erachter niet verder */
   overscroll-behavior: contain;
@@ -1362,7 +1371,8 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   /* Zoals de pop-ups van Bloei: een kader met 16 px ruimte rondom, precies in het midden van het scherm.
      Het venster is nooit hoger dan 75% van het scherm: de kop en de knoppen staan vast, enkel de inhoud ertussen schuift. */
   .overlay {
-    padding: var(--space-4);
+    padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
+             calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
   }
 
   .dialog {

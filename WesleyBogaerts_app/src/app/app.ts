@@ -12,6 +12,10 @@ import { Navbar } from './components/navbar/navbar';
   selector: 'app-root',
   imports: [RouterOutlet, RouterLink, FaIconComponent, Logo, Navbar],
   template: `
+    <!-- Geïnstalleerde app op een iPhone of iPad: een marineblauwe strook achter de doorzichtige statusbalk, zodat de klok
+         en de batterij altijd leesbaar zijn, ook boven de loginpagina en boven een venster. Overal elders is ze 0 hoog. -->
+    <div class="status-strip" aria-hidden="true"></div>
+
     <!-- De kop staat er enkel als je ingelogd bent: de loginpagina vult zelf het hele scherm -->
     @if (auth.isLoggedIn()) {
       <header>
@@ -54,9 +58,15 @@ import { Navbar } from './components/navbar/navbar';
     /* De kop: marineblauw met lichte tekst. Logo links, het menu ernaast, de gebruiker rechts. */
     header {
       display: flex; align-items: center; gap: var(--space-6);
-      height: var(--header-height); padding-inline: var(--space-6);
+      height: calc(var(--header-height) + var(--safe-top));
+      padding: var(--safe-top) max(var(--space-6), var(--safe-right)) 0 max(var(--space-6), var(--safe-left));
       background: var(--color-header); color: var(--color-surface);
       position: relative; z-index: 1; border-bottom: 1px solid var(--color-line);
+    }
+    /* De strook achter de statusbalk (zie de template): boven alles, ook boven een venster (z-index 30) */
+    .status-strip {
+      position: fixed; inset: 0 0 auto; z-index: 40; height: var(--safe-top);
+      background: var(--color-header); pointer-events: none;
     }
     .home, .home app-logo { display: flex; }
     .home { color: var(--color-surface); text-decoration: none; }
@@ -79,22 +89,30 @@ import { Navbar } from './components/navbar/navbar';
     /* De voet: 2 regels in het midden, marineblauw met lichte tekst zoals de kop. Hij heeft een vaste hoogte (--footer-height). */
     footer {
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
-      height: var(--footer-height); padding-inline: var(--space-4); background: var(--color-header); color: var(--color-surface);
+      height: calc(var(--footer-height) + var(--safe-bottom));
+      padding: 0 max(var(--space-4), var(--safe-right)) var(--safe-bottom) max(var(--space-4), var(--safe-left));
+      background: var(--color-header); color: var(--color-surface);
       font-size: var(--text-sm); text-align: center; white-space: nowrap;
     }
     footer p { margin: 0; }
     /* De inhoud vult de ruimte tussen de kop en de voet; is een pagina langer, dan schuift ze daartussen */
-    main { position: relative; z-index: 1; height: calc(100dvh - var(--header-height) - var(--footer-height)); padding: var(--space-4) clamp(1.5rem, 4vw, 5rem); overflow: auto; }
+    main {
+      position: relative; z-index: 1; overflow: auto;
+      height: calc(100dvh - var(--header-height) - var(--footer-height) - var(--safe-top) - var(--safe-bottom));
+      padding: var(--space-4) max(clamp(1.5rem, 4vw, 5rem), var(--safe-right)) var(--space-4) max(clamp(1.5rem, 4vw, 5rem), var(--safe-left));
+    }
     main.full { height: 100dvh; padding: 0; }
 
     /* Tablet: logo en uitloggen op de eerste rij, de links op een eigen rij eronder.
        De pagina mag hier langer zijn dan het scherm, dus geen vaste hoogte. */
     @media (max-width: 1099.98px) {
       /* De kop blijft bovenaan staan als de pagina schuift (sticky), boven de pagina en onder een venster (z-index 30) */
-      header { position: sticky; top: 0; z-index: 20; flex-wrap: wrap; height: auto; gap: 0 var(--space-3); padding: var(--space-3) var(--space-4) 0; }
+      header { position: sticky; top: 0; z-index: 20; flex-wrap: wrap; height: auto; gap: 0 var(--space-3);
+               padding: calc(var(--space-3) + var(--safe-top)) max(var(--space-4), var(--safe-right)) 0 max(var(--space-4), var(--safe-left)); }
       app-navbar { order: 3; width: 100%; }
       .who { display: none; }
-      main { z-index: auto; height: auto; min-height: calc(100dvh - 7rem - var(--footer-height)); padding: var(--space-4); }
+      main { z-index: auto; height: auto; min-height: calc(100dvh - 7rem - var(--footer-height));
+             padding: var(--space-4) max(var(--space-4), var(--safe-right)) var(--space-4) max(var(--space-4), var(--safe-left)); }
       main.full { min-height: 100dvh; }
     }
 

@@ -27,7 +27,8 @@ import { LoginForm } from '../../components/login-form/login-form';
     .brand {
       position: relative; overflow: hidden;
       display: flex; align-items: center; justify-content: center;
-      padding: var(--space-6); background: var(--color-header); color: var(--color-surface);
+      padding: calc(var(--space-6) + var(--safe-top)) var(--space-6) calc(var(--space-6) + var(--safe-bottom)) max(var(--space-6), var(--safe-left));
+      background: var(--color-header); color: var(--color-surface);
     }
     .art { position: absolute; inset: 0; display: block; }
     /* Het logo als een zwevend kader zoals in de app, maar donker: marineblauw vlak, een lichtblauwe rand
@@ -45,16 +46,19 @@ import { LoginForm } from '../../components/login-form/login-form';
     }
     .login {
       display: flex; flex-direction: column; justify-content: center;
-      padding: var(--space-6) max(var(--space-6), calc(50% - 200px)); background: var(--color-surface);
+      padding: calc(var(--space-6) + var(--safe-top)) max(var(--space-6), calc(50% - 200px), var(--safe-right))
+               calc(var(--space-6) + var(--safe-bottom)) max(var(--space-6), calc(50% - 200px));
+      background: var(--color-surface);
     }
     /* De titel en het formulier van login-form.ts staan zelf in dit vlak, alsof ze hier in de template stonden */
     app-login-form { display: contents; }
     /* Gsm: het formulier onderaan, het donkere vlak met het logo vult de rest van het scherm */
     @media (max-width: 767.98px) {
       .screen { grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; }
-      .brand { padding: var(--space-5) var(--space-4); }
+      .brand { padding: calc(var(--space-5) + var(--safe-top)) max(var(--space-4), var(--safe-right)) var(--space-5) max(var(--space-4), var(--safe-left)); }
       .big-logo { zoom: 1.5; }
-      .login { justify-content: flex-start; padding: var(--space-5) var(--space-4); }
+      .login { justify-content: flex-start;
+               padding: var(--space-5) max(var(--space-4), var(--safe-right)) calc(var(--space-5) + var(--safe-bottom)) max(var(--space-4), var(--safe-left)); }
     }
   `]
 })
