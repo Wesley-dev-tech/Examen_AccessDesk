@@ -11,6 +11,7 @@ import db from '../db.js';
 import { auth, adminOnly, allowRoles } from '../middleware/auth.js';
 import { checkEmail, checkPassword, checkPersonalData, checkCompanyId, checkBadge, badgeStatus, isId } from '../rules.js';
 import { deleteAvatarFile } from '../avatars.js';
+import { DEMO_MODE, isProtectedAccount, PROTECTED_ACCOUNT_MESSAGE } from '../demo.js';
 import { companyExists, findRooms } from '../queries.js';
 
 const router = express.Router();
@@ -25,10 +26,10 @@ const resend = new Resend(process.env.RESEND_API_KEY || 're_geen_key');
 // Ze staan hier 1 keer en worden gebruikt in de lijst en in findBadgeowner.
 // AS geeft elke kolom de naam die de Angular-app verwacht (first_name wordt firstName).
 const badgeownerColumns = `
-  u.id, u.email, u.first_name AS firstName, u.last_name AS lastName, u.phone,
-  u.company_id AS companyId, c.name AS companyName,
-  b.id AS badgeId, b.badge_number AS badgeNumber, b.type,
-  b.valid_from AS validFrom, b.valid_until AS validUntil, b.blocked`;
+  u.id, u.email, u.first_name AS "firstName", u.last_name AS "lastName", u.phone,
+  u.company_id AS "companyId", c.name AS "companyName",
+  b.id AS "badgeId", b.badge_number AS "badgeNumber", b.type,
+  b.valid_from AS "validFrom", b.valid_until AS "validUntil", b.blocked`;
 
 // Een client ziet enkel de badgeowners van zijn eigen company.
 // De company is die van de ingelogde gebruiker (req.user, door auth uit de database gehaald), nooit uit de request.
@@ -46,14 +47,14 @@ function withStatus(badgeowner) {
   return { ...badgeowner, status: badgeStatus(badgeowner) };
 }
 
-// Een duidelijke melding bij ER_DUP_ENTRY, afhankelijk van welke unieke sleutel botst.
-// MySQL eindigt de melding met de naam van de sleutel, bv. "for key 'badges.badge_number'".
+// Een duidelijke melding bij een dubbele waarde (code 23505), afhankelijk van welke unieke sleutel botst.
+// PostgreSQL geeft de naam van de sleutel mee in error.constraint, bv. badges_badge_number_key.
 // Is het geen van die 2, dan botst de primaire sleutel van badge_access (2 keer dezelfde serverruimte).
 function duplicateMessage(error) {
-  if (error.sqlMessage.endsWith("badge_number'")) {
+  if (error.constraint === 'badges_badge_number_key') {
     return 'Dit badgenummer is al in gebruik';
   }
-  if (error.sqlMessage.endsWith("email'")) {
+  if (error.constraint === 'users_email_key') {
     return 'Dit e-mailadres is al in gebruik';
   }
   return 'Deze badge heeft al toegang tot deze serverruimte';
@@ -80,7 +81,7 @@ async function findBadgeowner(id, user) {
 
 // Is elke serverruimte in de lijst een ruimte van deze company?
 // Niet elke badgeowner heeft toegang tot alle ruimtes van zijn werkgever, maar nooit tot die van een ander.
-// IN (?) met een lijst: mysql2 maakt er zelf IN (1, 2, 3) van.
+// = ANY(?) met een lijst: PostgreSQL krijgt de lijst als array en zoekt elke id erin.
 // We tellen de gevonden rijen: zijn het er evenveel als er verschillende id's in de lijst staan,
 // dan zijn ze allemaal van deze company. Een ruimte die niet bestaat, valt zo ook af.
 async function roomsBelongToCompany(roomIds, companyId) {
@@ -88,7 +89,7 @@ async function roomsBelongToCompany(roomIds, companyId) {
     return true;
   }
   const [rows] = await db.query(
-    'SELECT id FROM server_rooms WHERE id IN (?) AND company_id = ?',
+    'SELECT id FROM server_rooms WHERE id = ANY(?) AND company_id = ?',
     [roomIds, companyId]
   );
   return rows.length === new Set(roomIds).size;
@@ -115,7 +116,7 @@ router.get('/badgeowners', auth, allowRoles('superadmin', 'noc', 'security', 'cl
 // Een client die een badgeowner van een andere company opvraagt, krijgt 404 en geen 403:
 // zo verraden we niet dat hij bestaat.
 router.get('/badgeowners/:id', auth, allowRoles('superadmin', 'noc', 'security', 'client'), async (req, res) => {
-  // Een id dat geen geldig getal is, bestaat niet (MySQL zou '6abc' anders als 6 lezen)
+  // Een id dat geen geldig getal is, bestaat niet (zie isId in rules.js)
   if (!isId(req.params.id)) {
     return res.status(404).json({ error: 'Badgeowner niet gevonden' });
   }
@@ -170,7 +171,7 @@ router.post('/badgeowners', auth, allowRoles('superadmin', 'noc', 'client'), asy
 
   // Gebruiker, badge en toegang in 1 transactie: botst er iets, dan wordt niets bewaard.
   // Een transactie loopt over 1 vaste verbinding, daarom getConnection() in plaats van db.query().
-  // De try/catch is er enkel voor ER_DUP_ENTRY (409). Elke andere fout gooien we opnieuw (throw):
+  // De try/catch is er enkel voor code 23505, een dubbele waarde (409). Elke andere fout gooien we opnieuw (throw):
   // die komt in de foutafhandeling van server.js terecht (500).
   // rollback() draait alles terug, release() geeft de verbinding terug aan de pool.
   const connection = await db.getConnection();
@@ -179,11 +180,12 @@ router.post('/badgeowners', auth, allowRoles('superadmin', 'noc', 'client'), asy
     await connection.beginTransaction();
     const [userResult] = await connection.query(
       `INSERT INTO users (email, password_hash, role, first_name, last_name, phone, company_id)
-       VALUES (?, ?, 'badgeowner', ?, ?, ?, ?)`,
+       VALUES (?, ?, 'badgeowner', ?, ?, ?, ?)
+       RETURNING id`,
       [email.trim(), passwordHash, firstName.trim(), lastName.trim(), phone.trim(), companyId]
     );
     const [badgeResult] = await connection.query(
-      'INSERT INTO badges (user_id, badge_number, type, valid_from, valid_until) VALUES (?, ?, ?, ?, ?)',
+      'INSERT INTO badges (user_id, badge_number, type, valid_from, valid_until) VALUES (?, ?, ?, ?, ?) RETURNING id',
       [userResult.insertId, badgeNumber, type, validFrom, type === 'temporary' ? validUntil : null]
     );
     for (const roomId of serverRoomIds) {
@@ -197,7 +199,7 @@ router.post('/badgeowners', auth, allowRoles('superadmin', 'noc', 'client'), asy
   } catch (error) {
     await connection.rollback();
     connection.release();
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: duplicateMessage(error) });
     }
     throw error;
@@ -210,7 +212,8 @@ router.post('/badgeowners', auth, allowRoles('superadmin', 'noc', 'client'), asy
 
   // Maakt een client een badgeowner aan, dan krijgt de NOC (MAIL_TO) een melding.
   // Lukt de mail niet, dan loggen we enkel de fout: de badgeowner is toch aangemaakt.
-  if (req.user.role === 'client') {
+  // In de online demo (DEMO_MODE) gaat er geen mail weg, zie demo.js.
+  if (req.user.role === 'client' && !DEMO_MODE) {
     const { error } = await resend.emails.send({
       from: process.env.MAIL_FROM,
       to: process.env.MAIL_TO,        // altijd het vaste adres van de NOC, nooit een adres uit de request
@@ -261,6 +264,10 @@ router.put('/badgeowners/:id', auth, adminOnly, async (req, res) => {
   if (!existing) {
     return res.status(404).json({ error: 'Badgeowner niet gevonden' });
   }
+  // Online demo: een testaccount houdt zijn e-mailadres (zie demo.js). Zijn badge mag wel wijzigen.
+  if (isProtectedAccount(existing.id) && existing.email.toLowerCase() !== email.trim().toLowerCase()) {
+    return res.status(403).json({ error: PROTECTED_ACCOUNT_MESSAGE });
+  }
 
   // Gebruiker en badge in 1 transactie: lukt de tweede UPDATE niet, dan wordt de eerste teruggedraaid.
   // blocked komt als true of false binnen en wordt als 1 of 0 bewaard.
@@ -279,7 +286,7 @@ router.put('/badgeowners/:id', auth, adminOnly, async (req, res) => {
   } catch (error) {
     await connection.rollback();
     connection.release();
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: duplicateMessage(error) });
     }
     throw error;
@@ -293,8 +300,8 @@ router.put('/badgeowners/:id', auth, adminOnly, async (req, res) => {
 
 // Badgeowner verwijderen: zijn badge en toegang verdwijnen mee (ON DELETE CASCADE).
 // Enkel superadmin en noc. AND role = 'badgeowner': via deze route verwijder je nooit een client of beheerder.
-// Eerst een SELECT: die geeft de 404 en de naam van zijn profielfoto. Na de DELETE wissen we die foto van de schijf,
-// anders blijft het bestand voor altijd in de map uploads staan.
+// Eerst een SELECT: die geeft de 404 en de naam van zijn profielfoto. Na de DELETE wissen we die foto uit de opslag,
+// anders blijft het bestand daar voor altijd staan.
 router.delete('/badgeowners/:id', auth, adminOnly, async (req, res) => {
   if (!isId(req.params.id)) {
     return res.status(404).json({ error: 'Badgeowner niet gevonden' });
@@ -304,9 +311,13 @@ router.delete('/badgeowners/:id', auth, adminOnly, async (req, res) => {
   if (rows.length === 0) {
     return res.status(404).json({ error: 'Badgeowner niet gevonden' });
   }
+  // Online demo: een testaccount kan je niet verwijderen (zie demo.js)
+  if (isProtectedAccount(req.params.id)) {
+    return res.status(403).json({ error: PROTECTED_ACCOUNT_MESSAGE });
+  }
 
   await db.query("DELETE FROM users WHERE id = ? AND role = 'badgeowner'", [req.params.id]);
-  deleteAvatarFile(rows[0].avatar);
+  await deleteAvatarFile(rows[0].avatar);
   res.status(204).end();
 });
 
@@ -339,7 +350,7 @@ router.post('/badgeowners/:id/rooms', auth, adminOnly, async (req, res) => {
       [badgeowner.badgeId, serverRoomId]
     );
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: 'Deze badge heeft al toegang tot deze serverruimte' });
     }
     throw error;

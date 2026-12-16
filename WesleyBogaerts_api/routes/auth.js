@@ -1,15 +1,16 @@
 // Routes voor inloggen, uitloggen en het eigen profiel:
 // POST /login, POST /login-cookie, POST /logout, GET /me, PUT /me, PUT /me/password en POST /me/avatar.
-// Inloggen en uitloggen zijn publiek. De routes onder /me vragen een login (auth) en zijn er voor elke rol.
+// Inloggen en uitloggen zijn publiek. De routes onder /me en /uploads vragen een login (auth) en zijn er voor elke rol.
 // Het token nakijken gebeurt in middleware/auth.js, hier wordt het enkel gemaakt.
-// De bestanden van de profielfoto's (de map, de types, de controle van de inhoud) staan in avatars.js.
+// De bestanden van de profielfoto's (de opslag, de types, de controle van de inhoud) staan in avatars.js.
 import express from 'express';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import multer from 'multer';
 import db from '../db.js';
-import { auth } from '../middleware/auth.js';
-import { UPLOAD_DIR, AVATAR_TYPES, hasImageContent, deleteAvatarFile } from '../avatars.js';
+import { auth, ownAvatarOnly } from '../middleware/auth.js';
+import { AVATAR_TYPES, hasImageContent, saveAvatarFile, readAvatarFile, deleteAvatarFile } from '../avatars.js';
+import { isProtectedAccount, PROTECTED_ACCOUNT_MESSAGE } from '../demo.js';
 import { findRooms } from '../queries.js';
 import { checkPassword, checkPersonalData, badgeStatus } from '../rules.js';
 
@@ -60,6 +61,7 @@ async function setLoginCookie(res, user) {
   const token = await createToken(user, '30d');
   res.cookie('token', token, {
     httpOnly: true,            // JavaScript in de browser kan de cookie niet lezen
+    secure: Boolean(process.env.VERCEL),   // online (Vercel, https) gaat de cookie enkel over een versleutelde verbinding
     sameSite: 'strict',        // de cookie gaat enkel mee met requests van je eigen site
     maxAge: COOKIE_MAX_AGE,
   });
@@ -70,8 +72,8 @@ async function setLoginCookie(res, user) {
 // (companyName is dan null).
 async function findUserById(id) {
   const [rows] = await db.query(
-    `SELECT u.id, u.email, u.role, u.first_name AS firstName, u.last_name AS lastName,
-            u.phone, u.avatar, u.company_id AS companyId, c.name AS companyName
+    `SELECT u.id, u.email, u.role, u.first_name AS "firstName", u.last_name AS "lastName",
+            u.phone, u.avatar, u.company_id AS "companyId", c.name AS "companyName"
      FROM users u
      LEFT JOIN companies c ON c.id = u.company_id
      WHERE u.id = ?`,
@@ -94,7 +96,7 @@ async function findMe(id) {
 
   // blocked hebben we nodig om de status te berekenen, maar sturen we zelf niet mee
   const [badges] = await db.query(
-    `SELECT id, badge_number AS badgeNumber, type, valid_from AS validFrom, valid_until AS validUntil, blocked
+    `SELECT id, badge_number AS "badgeNumber", type, valid_from AS "validFrom", valid_until AS "validUntil", blocked
      FROM badges WHERE user_id = ?`,
     [id]
   );
@@ -173,23 +175,14 @@ router.get('/me', auth, async (req, res) => {
   res.json(user);
 });
 
-// Profielfoto's. multer leest het formulier (multipart/form-data) en bewaart het bestand in de map uploads.
-// De map (UPLOAD_DIR) en de types die we aanvaarden (AVATAR_TYPES) komen uit avatars.js.
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, UPLOAD_DIR);
-  },
-  // We kiezen de naam zelf (user-<id>-<tijd>.<ext>), nooit de naam die de gebruiker aan zijn bestand gaf
-  filename: (req, file, cb) => {
-    cb(null, 'user-' + req.user.id + '-' + Date.now() + AVATAR_TYPES[file.mimetype]);
-  },
-});
-
+// Profielfoto's. multer leest het formulier (multipart/form-data) en houdt het bestand in het geheugen (req.file.buffer).
+// Pas als de inhoud klopt, bewaart de route het in de database (avatars.js).
+// De types die we aanvaarden (AVATAR_TYPES) komen uit avatars.js.
 const upload = multer({
-  storage: storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 2 * 1024 * 1024 },   // hoogstens 2 MB, anders geeft multer een fout (400, zie server.js)
   // Een ander type dan jpg, png of webp slaan we over: req.file is dan leeg.
-  // Dit is wat de browser meldt. De inhoud zelf kijkt de route hieronder na, zodra het bestand bewaard is.
+  // Dit is wat de browser meldt. De inhoud zelf kijkt de route hieronder na.
   fileFilter: (req, file, cb) => {
     cb(null, file.mimetype in AVATAR_TYPES);
   },
@@ -203,21 +196,37 @@ router.post('/me/avatar', auth, upload.single('avatar'), async (req, res) => {
     return res.status(400).json({ error: 'Kies een foto (jpg, png of webp, maximaal 2 MB)' });
   }
 
-  // Zegt de browser "jpg" maar is de inhoud iets anders (bv. een hernoemd script), dan gooien we het bestand
-  // meteen weer weg en antwoorden we met dezelfde 400.
-  if (!(await hasImageContent(req.file.filename, req.file.mimetype))) {
-    deleteAvatarFile(req.file.filename);
+  // Zegt de browser "jpg" maar is de inhoud iets anders (bv. een hernoemd script),
+  // dan bewaren we niets en antwoorden we met dezelfde 400.
+  if (!hasImageContent(req.file.buffer, req.file.mimetype)) {
     return res.status(400).json({ error: 'Kies een foto (jpg, png of webp, maximaal 2 MB)' });
   }
 
-  // De vorige foto staat al in req.user: auth haalde de gebruiker net op uit de database
-  await db.query('UPDATE users SET avatar = ? WHERE id = ?', [req.file.filename, req.user.id]);
+  // We kiezen de naam zelf (user-<id>-<tijd>.<ext>), nooit de naam die de gebruiker aan zijn bestand gaf
+  const fileName = 'user-' + req.user.id + '-' + Date.now() + AVATAR_TYPES[req.file.mimetype];
+  await saveAvatarFile(fileName, req.user.id, req.file.buffer, req.file.mimetype);
 
-  // De vorige foto van deze gebruiker mag weg van de schijf
-  deleteAvatarFile(req.user.avatar);
+  // De vorige foto staat al in req.user: auth haalde de gebruiker net op uit de database
+  await db.query('UPDATE users SET avatar = ? WHERE id = ?', [fileName, req.user.id]);
+
+  // De vorige foto van deze gebruiker mag weg uit de opslag
+  await deleteAvatarFile(req.user.avatar);
 
   const user = await findMe(req.user.id);
   res.json(user);
+});
+
+// De eigen profielfoto tonen. auth staat ervoor: enkel wie ingelogd is, kan een foto opvragen.
+// ownAvatarOnly laat daarna enkel je eigen foto door (zie middleware/auth.js).
+// De app vraagt de foto op met <img src="/api/uploads/...">: de cookie gaat vanzelf mee.
+router.get('/uploads/:file', auth, ownAvatarOnly, async (req, res) => {
+  const file = await readAvatarFile(req.params.file);
+  if (!file) {
+    return res.status(404).json({ error: 'Foto niet gevonden' });
+  }
+  res.set('Content-Type', file.type);
+  res.set('Cache-Control', 'private, max-age=86400');   // de browser mag de foto 1 dag bijhouden, niemand anders
+  res.send(file.bytes);
 });
 
 // Eigen persoonlijke gegevens aanpassen (voornaam, achternaam, telefoon).
@@ -250,6 +259,11 @@ router.put('/me', auth, async (req, res) => {
 // 204 = gelukt, zonder inhoud. We bewaren enkel de hash (bcrypt, 10 rondes), nooit het wachtwoord zelf.
 router.put('/me/password', auth, async (req, res) => {
   const { currentPassword, newPassword } = req.body ?? {};
+
+  // Online demo: de testaccounts houden hun wachtwoord, zodat elke bezoeker kan blijven inloggen (zie demo.js)
+  if (isProtectedAccount(req.user.id)) {
+    return res.status(403).json({ error: PROTECTED_ACCOUNT_MESSAGE });
+  }
 
   const error = checkPassword(newPassword);
   if (error) {

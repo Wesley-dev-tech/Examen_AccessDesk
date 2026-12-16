@@ -21,7 +21,7 @@ async function findUserByToken(token) {
   }
 
   const [rows] = await db.query(
-    'SELECT id, email, role, company_id AS companyId, avatar FROM users WHERE id = ?',
+    'SELECT id, email, role, company_id AS "companyId", avatar FROM users WHERE id = ?',
     [payload.id]
   );
   if (rows.length === 0) {
@@ -65,12 +65,12 @@ export async function auth(req, res, next) {
   next();
 }
 
-// Middleware voor de map uploads: je kan enkel je eigen profielfoto opvragen. Zet altijd auth ervoor.
-// req.path is het deel van de URL na /uploads, bv. /user-6-1765300000000.jpg.
+// Middleware voor GET /uploads/:file: je kan enkel je eigen profielfoto opvragen. Zet altijd auth ervoor.
+// req.params.file is de bestandsnaam uit de URL, bv. user-6-1765300000000.jpg.
 // Dat moet exact de bestandsnaam zijn die bij jou in de database staat. Elke andere naam geeft 404,
 // ook als het bestand bestaat: zo verraden we niet welke foto's er zijn.
 export function ownAvatarOnly(req, res, next) {
-  if (!req.user.avatar || req.path !== '/' + req.user.avatar) {
+  if (!req.user.avatar || req.params.file !== req.user.avatar) {
     return res.status(404).json({ error: 'Foto niet gevonden' });
   }
   next();

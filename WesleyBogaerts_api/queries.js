@@ -13,7 +13,7 @@ export async function companyExists(companyId) {
 // 3 JOINs: van de toegang naar de ruimte, van de ruimte naar haar zaal en van de zaal naar haar datacenter.
 export async function findRooms(badgeId) {
   const [rows] = await db.query(
-    `SELECT r.id, r.name, h.name AS hallName, d.name AS datacenterName
+    `SELECT r.id, r.name, h.name AS "hallName", d.name AS "datacenterName"
      FROM badge_access a
      JOIN server_rooms r ON r.id = a.server_room_id
      JOIN halls h ON h.id = r.hall_id

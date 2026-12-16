@@ -22,7 +22,7 @@ router.get('/scanner/check', scannerAuth, async (req, res) => {
   }
 
   const [badges] = await db.query(
-    'SELECT id, valid_from AS validFrom, valid_until AS validUntil, blocked FROM badges WHERE badge_number = ?',
+    'SELECT id, valid_from AS "validFrom", valid_until AS "validUntil", blocked FROM badges WHERE badge_number = ?',
     [badgeNumber]
   );
   if (badges.length === 0) {

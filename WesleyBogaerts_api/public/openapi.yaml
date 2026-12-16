@@ -982,8 +982,8 @@ paths:
       summary: Upload the own profile photo
       description: |
         Every role, only for the logged in user. The form field is called avatar.
-        Allowed: jpg, png or webp of at most 2 MB. The file is stored in the folder uploads under an own name
-        (user-<id>-<time>.<ext>); the database keeps only that name. The photo itself is served on
+        Allowed: jpg, png or webp of at most 2 MB. The file is stored in the database (table avatar_files) under an own name
+        (user-<id>-<time>.<ext>); the column users.avatar keeps that name. The photo itself is served on
         GET /uploads/<file>, only to its owner: another file name gives 404 ("Foto niet gevonden").
         The API also checks the first bytes of the file: a file that is not really a jpg, png or webp is refused.
         The previous photo is removed from the disk, and so is the photo of a client or badge owner that is deleted.

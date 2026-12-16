@@ -24,22 +24,22 @@ function isDate(value) {
 }
 
 // Is het id uit de URL een positief geheel getal? Zo niet, dan bestaat het zeker niet (404).
-// Zonder deze controle geeft MySQL (strict mode) een fout bij UPDATE of DELETE ... WHERE id = 'abc',
-// en leest het '6abc' in een SELECT als 6. Number('6abc') is geen getal, dus hier valt het af.
+// Zonder deze controle geeft PostgreSQL een fout (500) bij WHERE id = 'abc' of '6abc'.
+// Number('6abc') is geen getal, dus hier valt het af.
+// Een id kan ook niet groter zijn dan 2147483647: zo groot kan een INT in de database niet worden.
 // Ook de filter ?companyId= in routes/lookups.js gebruikt deze regel (daar geeft een fout id 400).
 export function isId(value) {
   const id = Number(value);
-  return Number.isInteger(id) && id > 0;
+  return Number.isInteger(id) && id > 0 && id <= 2147483647;
 }
 
-// De datum van vandaag in de tijdzone uit .env (TZ=Europe/Brussels), als JJJJ-MM-DD.
+// De datum van vandaag in Belgie (Europe/Brussels), als JJJJ-MM-DD.
 // We gebruiken niet toISOString(): die geeft de datum in UTC,
 // en dan is het vlak na middernacht bij ons nog de vorige dag.
+// De tijdzone staat hier vast, want op Vercel draait de server altijd in UTC.
+// en-CA schrijft een datum als JJJJ-MM-DD.
 export function today() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Brussels' });
 }
 
 // E-mailadres: verplicht, met een @, maximaal 255 tekens (zo lang is de kolom email in de database)
@@ -125,7 +125,7 @@ export function checkName(name) {
 }
 
 // Badgenummer: een tekst van 1 tot 20 tekens met enkel letters en cijfers (de kolom badge_number is VARCHAR(20)).
-// Het nummer wordt bewaard zoals het ingegeven is. De UNIQUE-index van MySQL is niet hoofdlettergevoelig:
+// Het nummer wordt bewaard zoals het ingegeven is. De kolom is CITEXT en dus niet hoofdlettergevoelig:
 // A1 en a1 zijn dus hetzelfde nummer, het tweede geeft 409.
 // Aparte functie, want de scanner gebruikt dezelfde regel voor ?badge=.
 export function checkBadgeNumber(badgeNumber) {
@@ -165,7 +165,7 @@ export function checkBadge(badgeNumber, type, validFrom, validUntil) {
 
 // De status van een badge. Ze wordt berekend en niet bewaard, zo klopt ze elke dag.
 // De volgorde telt: een geblokkeerde badge is altijd Geblokkeerd, ook als ze intussen verlopen is.
-// blocked komt als 0 of 1 uit de database (TINYINT), validUntil is null bij een langdurige badge.
+// blocked komt als 0 of 1 uit de database (SMALLINT), validUntil is null bij een langdurige badge.
 export function badgeStatus(badge) {
   if (badge.blocked === 1) {
     return 'Geblokkeerd';

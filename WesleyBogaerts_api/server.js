@@ -3,6 +3,7 @@
 // Hier staat geen SQL en geen controle van rollen: de query's staan in routes/ (en de gedeelde in queries.js),
 // de controle van token en rol in middleware/auth.js en de regels voor de invoer in rules.js.
 // De waarden uit .env (poort, database, JWT_SECRET) leest Node zelf in met --env-file (zie package.json).
+// Online (Vercel) staan ze in de instellingen van het project, en start Vercel de server zelf.
 import express from 'express';
 import cookieParser from 'cookie-parser';
 import authRoutes from './routes/auth.js';
@@ -13,16 +14,13 @@ import companyRoutes from './routes/companies.js';
 import infrastructureRoutes from './routes/infrastructure.js';
 import scannerRoutes from './routes/scanner.js';
 import contactRoutes from './routes/contact.js';
-import { auth, ownAvatarOnly } from './middleware/auth.js';
+import demoRoutes from './routes/demo.js';
 
 const app = express();
 // Deze 3 lopen voor elke request, nog voor een route aan de beurt komt
 app.use(express.json());              // body van requests als JSON inlezen
 app.use(cookieParser());              // cookies inlezen in req.cookies
-app.use(express.static('public'));    // docs.html en openapi.yaml serveren
-// De profielfoto's uit de map uploads. auth staat ervoor: enkel wie ingelogd is, kan een foto opvragen.
-// ownAvatarOnly laat daarna enkel je eigen foto door (zie middleware/auth.js).
-app.use('/uploads', auth, ownAvatarOnly, express.static('uploads'));
+app.use(express.static('public'));    // docs.html en openapi.yaml serveren (online doet Vercel dat zelf)
 
 // De routes, per onderwerp in een eigen bestand.
 // Elke route schrijft haar volledige pad (bv. /clients/:id), daarom staat hier geen prefix.
@@ -35,6 +33,7 @@ app.use(companyRoutes);
 app.use(infrastructureRoutes);
 app.use(scannerRoutes);
 app.use(contactRoutes);
+app.use(demoRoutes);
 
 // Onbekende route: ook dan antwoorden we met JSON (404).
 // Dit staat na alle routes: enkel een request die bij geen enkele route past, komt hier terecht.
@@ -43,7 +42,7 @@ app.use((req, res) => {
 });
 
 // Foutafhandeling: fouten in async routes komen in Express 5 vanzelf hier terecht.
-// Daarom staat er in de routes geen try/catch, behalve voor ER_DUP_ENTRY (een dubbele waarde, 409).
+// Daarom staat er in de routes geen try/catch, behalve voor code 23505 (een dubbele waarde, 409).
 // Express herkent deze middleware aan haar 4 parameters (err, req, res, next). Ze staat helemaal onderaan.
 app.use((err, req, res, next) => {
   // De client stuurde geen geldige JSON (bv. een vergeten aanhalingsteken): dat is een 400, geen 500
@@ -73,8 +72,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Er liep iets mis op de server' });
 });
 
-// De poort komt uit .env. Staat ze daar niet, dan nemen we 3000.
-const port = process.env.PORT || 3000;
-app.listen(port, () => {
-  console.log(`API draait op http://localhost:${port}`);
-});
+// Lokaal starten we zelf de server. De poort komt uit .env. Staat ze daar niet, dan nemen we 3000.
+// Op Vercel bestaat process.env.VERCEL: daar start Vercel de app zelf met de export hieronder.
+if (!process.env.VERCEL) {
+  const port = process.env.PORT || 3000;
+  app.listen(port, () => {
+    console.log(`API draait op http://localhost:${port}`);
+  });
+}
+
+export default app;

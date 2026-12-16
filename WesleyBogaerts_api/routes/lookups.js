@@ -27,15 +27,16 @@ router.get('/server-rooms', auth, allowRoles('superadmin', 'noc', 'client'), asy
     }
   }
 
-  // WHERE ? IS NULL OR r.company_id = ?: is companyId null, dan klopt de voorwaarde voor elke rij
+  // WHERE ?::int IS NULL OR r.company_id = ?: is companyId null, dan klopt de voorwaarde voor elke rij
   // en komen alle ruimtes terug. Anders enkel de ruimtes van die company.
   // Zo volstaat 1 query en plakken we geen SQL aan elkaar.
+  // ::int zegt PostgreSQL welk type de waarde heeft: bij null kan hij dat anders niet raden.
   const [rows] = await db.query(
-    `SELECT r.id, r.name, r.company_id AS companyId, h.name AS hallName, d.name AS datacenterName
+    `SELECT r.id, r.name, r.company_id AS "companyId", h.name AS "hallName", d.name AS "datacenterName"
      FROM server_rooms r
      JOIN halls h ON h.id = r.hall_id
      JOIN datacenters d ON d.id = h.datacenter_id
-     WHERE ? IS NULL OR r.company_id = ?
+     WHERE ?::int IS NULL OR r.company_id = ?
      ORDER BY d.name, h.name, r.name`,
     [companyId, companyId]
   );

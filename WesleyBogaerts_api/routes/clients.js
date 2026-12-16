@@ -7,6 +7,7 @@ import db from '../db.js';
 import { auth, adminOnly } from '../middleware/auth.js';
 import { checkEmail, checkPassword, checkPersonalData, checkCompanyId, isId } from '../rules.js';
 import { deleteAvatarFile } from '../avatars.js';
+import { isProtectedAccount, PROTECTED_ACCOUNT_MESSAGE } from '../demo.js';
 import { companyExists } from '../queries.js';
 
 const router = express.Router();
@@ -18,8 +19,8 @@ const router = express.Router();
 // Gebruikt na het aanmaken en het aanpassen, om de bewaarde client terug te sturen met de naam van zijn company.
 async function findClient(id) {
   const [rows] = await db.query(
-    `SELECT u.id, u.email, u.first_name AS firstName, u.last_name AS lastName, u.phone,
-            u.company_id AS companyId, c.name AS companyName
+    `SELECT u.id, u.email, u.first_name AS "firstName", u.last_name AS "lastName", u.phone,
+            u.company_id AS "companyId", c.name AS "companyName"
      FROM users u
      JOIN companies c ON c.id = u.company_id
      WHERE u.id = ? AND u.role = 'client'`,
@@ -34,8 +35,8 @@ async function findClient(id) {
 // Alle clients, met de naam van hun company (gesorteerd op company, achternaam en voornaam)
 router.get('/clients', auth, adminOnly, async (req, res) => {
   const [rows] = await db.query(
-    `SELECT u.id, u.email, u.first_name AS firstName, u.last_name AS lastName, u.phone,
-            u.company_id AS companyId, c.name AS companyName
+    `SELECT u.id, u.email, u.first_name AS "firstName", u.last_name AS "lastName", u.phone,
+            u.company_id AS "companyId", c.name AS "companyName"
      FROM users u
      JOIN companies c ON c.id = u.company_id
      WHERE u.role = 'client'
@@ -63,17 +64,18 @@ router.post('/clients', auth, adminOnly, async (req, res) => {
   const passwordHash = await bcrypt.hash(password, 10);
 
   // De database houdt een dubbel e-mailadres tegen (UNIQUE).
-  // De try/catch is er enkel voor die ene fout (ER_DUP_ENTRY wordt 409).
+  // De try/catch is er enkel voor die ene fout (code 23505, een dubbele waarde, wordt 409).
   // Elke andere fout gooien we opnieuw: die wordt een 500 in server.js.
   let result;
   try {
     [result] = await db.query(
       `INSERT INTO users (email, password_hash, role, first_name, last_name, phone, company_id)
-       VALUES (?, ?, 'client', ?, ?, ?, ?)`,
+       VALUES (?, ?, 'client', ?, ?, ?, ?)
+       RETURNING id`,
       [email.trim(), passwordHash, firstName.trim(), lastName.trim(), phone.trim(), companyId]
     );
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: 'Dit e-mailadres is al in gebruik' });
     }
     throw error;
@@ -101,6 +103,14 @@ router.put('/clients/:id', auth, adminOnly, async (req, res) => {
     return res.status(400).json({ error: 'Deze company bestaat niet' });
   }
 
+  // Online demo: een testaccount houdt zijn e-mailadres (zie demo.js). De rest mag wel wijzigen.
+  if (isProtectedAccount(req.params.id)) {
+    const current = await findClient(req.params.id);
+    if (current && current.email.toLowerCase() !== email.trim().toLowerCase()) {
+      return res.status(403).json({ error: PROTECTED_ACCOUNT_MESSAGE });
+    }
+  }
+
   let result;
   try {
     [result] = await db.query(
@@ -109,7 +119,7 @@ router.put('/clients/:id', auth, adminOnly, async (req, res) => {
       [email.trim(), firstName.trim(), lastName.trim(), phone.trim(), companyId, req.params.id]
     );
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: 'Dit e-mailadres is al in gebruik' });
     }
     throw error;
@@ -124,7 +134,7 @@ router.put('/clients/:id', auth, adminOnly, async (req, res) => {
 
 // Client verwijderen. 204 = gelukt, zonder inhoud.
 // 404 als er geen client met dit id is, ook als het id van een badgeowner is.
-// Eerst een SELECT: die geeft de 404 en de naam van zijn profielfoto. Na de DELETE wissen we die foto van de schijf.
+// Eerst een SELECT: die geeft de 404 en de naam van zijn profielfoto. Na de DELETE wissen we die foto uit de opslag.
 router.delete('/clients/:id', auth, adminOnly, async (req, res) => {
   if (!isId(req.params.id)) {
     return res.status(404).json({ error: 'Client niet gevonden' });
@@ -134,9 +144,13 @@ router.delete('/clients/:id', auth, adminOnly, async (req, res) => {
   if (rows.length === 0) {
     return res.status(404).json({ error: 'Client niet gevonden' });
   }
+  // Online demo: een testaccount kan je niet verwijderen (zie demo.js)
+  if (isProtectedAccount(req.params.id)) {
+    return res.status(403).json({ error: PROTECTED_ACCOUNT_MESSAGE });
+  }
 
   await db.query("DELETE FROM users WHERE id = ? AND role = 'client'", [req.params.id]);
-  deleteAvatarFile(rows[0].avatar);
+  await deleteAvatarFile(rows[0].avatar);
   res.status(204).end();
 });
 

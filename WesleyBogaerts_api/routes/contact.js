@@ -6,6 +6,7 @@ import express from 'express';
 import { Resend } from 'resend';
 import { auth } from '../middleware/auth.js';
 import { checkContact } from '../rules.js';
+import { DEMO_MODE } from '../demo.js';
 
 const router = express.Router();
 
@@ -25,6 +26,11 @@ router.post('/contact', auth, async (req, res) => {
   const inputError = checkContact(fullName, email, message);
   if (inputError) {
     return res.status(400).json({ error: inputError });
+  }
+
+  // In de online demo (DEMO_MODE) gaat er geen mail weg: de bezoeker ziet wel dat het gelukt is (zie demo.js)
+  if (DEMO_MODE) {
+    return res.json({ message: 'Bericht verstuurd' });
   }
 
   const { error } = await resend.emails.send({

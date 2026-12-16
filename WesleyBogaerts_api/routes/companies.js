@@ -32,9 +32,9 @@ router.post('/companies', auth, allowRoles('superadmin'), async (req, res) => {
   // De database houdt een dubbele naam tegen (UNIQUE)
   let result;
   try {
-    [result] = await db.query('INSERT INTO companies (name) VALUES (?)', [name.trim()]);
+    [result] = await db.query('INSERT INTO companies (name) VALUES (?) RETURNING id', [name.trim()]);
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: 'Er bestaat al een company met deze naam' });
     }
     throw error;

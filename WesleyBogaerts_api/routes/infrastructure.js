@@ -18,7 +18,7 @@ const router = express.Router();
 // Gebruikt na het aanmaken, om de nieuwe ruimte terug te sturen.
 async function findServerRoom(id) {
   const [rows] = await db.query(
-    `SELECT r.id, r.hall_id AS hallId, r.name, r.company_id AS companyId, c.name AS companyName
+    `SELECT r.id, r.hall_id AS "hallId", r.name, r.company_id AS "companyId", c.name AS "companyName"
      FROM server_rooms r
      JOIN companies c ON c.id = r.company_id
      WHERE r.id = ?`,
@@ -35,9 +35,9 @@ async function findServerRoom(id) {
 // Zo staat een datacenter zonder zalen of een zaal zonder ruimtes er ook in, met een lege lijst.
 router.get('/datacenters', auth, allowRoles('superadmin'), async (req, res) => {
   const [datacenters] = await db.query('SELECT id, name, city FROM datacenters ORDER BY name');
-  const [halls] = await db.query('SELECT id, datacenter_id AS datacenterId, name FROM halls ORDER BY name');
+  const [halls] = await db.query('SELECT id, datacenter_id AS "datacenterId", name FROM halls ORDER BY name');
   const [rooms] = await db.query(
-    `SELECT r.id, r.hall_id AS hallId, r.name, r.company_id AS companyId, c.name AS companyName
+    `SELECT r.id, r.hall_id AS "hallId", r.name, r.company_id AS "companyId", c.name AS "companyName"
      FROM server_rooms r
      JOIN companies c ON c.id = r.company_id
      ORDER BY r.name`
@@ -66,9 +66,9 @@ router.post('/datacenters', auth, allowRoles('superadmin'), async (req, res) => 
   // De database houdt een dubbele naam tegen (UNIQUE)
   let result;
   try {
-    [result] = await db.query('INSERT INTO datacenters (name, city) VALUES (?, ?)', [name.trim(), city.trim()]);
+    [result] = await db.query('INSERT INTO datacenters (name, city) VALUES (?, ?) RETURNING id', [name.trim(), city.trim()]);
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: 'Er bestaat al een datacenter met deze naam' });
     }
     throw error;
@@ -118,18 +118,18 @@ router.post('/datacenters/:id/halls', auth, allowRoles('superadmin'), async (req
   let result;
   try {
     [result] = await db.query(
-      'INSERT INTO halls (datacenter_id, name) VALUES (?, ?)',
+      'INSERT INTO halls (datacenter_id, name) VALUES (?, ?) RETURNING id',
       [datacenters[0].id, name.trim()]
     );
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: 'Dit datacenter heeft al een zaal met deze naam' });
     }
     throw error;
   }
 
   const [rows] = await db.query(
-    'SELECT id, datacenter_id AS datacenterId, name FROM halls WHERE id = ?',
+    'SELECT id, datacenter_id AS "datacenterId", name FROM halls WHERE id = ?',
     [result.insertId]
   );
   res.status(201).json({ ...rows[0], rooms: [] });
@@ -179,11 +179,11 @@ router.post('/halls/:id/server-rooms', auth, allowRoles('superadmin'), async (re
   let result;
   try {
     [result] = await db.query(
-      'INSERT INTO server_rooms (hall_id, company_id, name) VALUES (?, ?, ?)',
+      'INSERT INTO server_rooms (hall_id, company_id, name) VALUES (?, ?, ?) RETURNING id',
       [halls[0].id, companyId, name.trim()]
     );
   } catch (error) {
-    if (error.code === 'ER_DUP_ENTRY') {
+    if (error.code === '23505') {
       return res.status(409).json({ error: 'Deze zaal heeft al een serverruimte met deze naam' });
     }
     throw error;
