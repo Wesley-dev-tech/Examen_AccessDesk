@@ -37,13 +37,13 @@
    zie je enkel in die waas en als je de pagina voorbij de rand trekt. */
 html {
   font-size: var(--root-size);
-  background-color: var(--color-header);
+  background-color: var(--brand-navy);
 }
 
 body {
   font-family: var(--font-body);
   font-size: var(--text-base);
-  background: var(--color-header);
+  background: var(--brand-navy);
   color: var(--color-ink);
 }
 
@@ -112,23 +112,41 @@ a { color: var(--color-ink); text-underline-offset: 2px; }
 .btn-outline,
 .btn-danger-outline {
   --bs-btn-bg: var(--color-primary);
-  --bs-btn-color: var(--color-surface);
+  --bs-btn-color: var(--color-on-primary);
   --bs-btn-border-color: var(--color-primary);
   /* Erboven en bij het klikken blijft de knop marineblauw; enkel de tekst, het icoon en de rand worden lichtblauw.
-     Zo krijgt een knop nooit de kleur van een achtergrond en blijft hij overal zichtbaar. */
-  --bs-btn-hover-bg: var(--color-primary);
-  --bs-btn-hover-color: var(--color-line);
-  --bs-btn-hover-border-color: var(--color-line);
-  --bs-btn-active-bg: var(--color-primary);
-  --bs-btn-active-color: var(--color-line);
-  --bs-btn-active-border-color: var(--color-line);
+     Zo krijgt een knop nooit de kleur van een achtergrond en blijft hij overal zichtbaar.
+     In het donkere thema is de knop lichtblauw met marineblauwe tekst, en wordt hij bij hover iets lichter (tokens.css). */
+  --bs-btn-hover-bg: var(--color-primary-hover-bg);
+  --bs-btn-hover-color: var(--color-primary-hover-fg);
+  --bs-btn-hover-border-color: var(--color-primary-hover-border);
+  --bs-btn-active-bg: var(--color-primary-hover-bg);
+  --bs-btn-active-color: var(--color-primary-hover-fg);
+  --bs-btn-active-border-color: var(--color-primary-hover-border);
+}
+
+/* Knoppen op een marineblauw vlak (de kop van de app met het uitklapmenu, en de kop van een venster; niet de kop van een pagina): in beide thema's
+   een marineblauwe knop met een lichte rand en lichte tekst, bij hover en klikken lichtblauw */
+app-root > header .btn,
+.dialog-head .btn {
+  --bs-btn-bg: var(--brand-navy);
+  --bs-btn-color: var(--brand-light);
+  --bs-btn-border-color: var(--brand-light);
+  --bs-btn-hover-bg: var(--brand-navy);
+  --bs-btn-hover-color: var(--brand-blue);
+  --bs-btn-hover-border-color: var(--brand-blue);
+  --bs-btn-active-bg: var(--brand-navy);
+  --bs-btn-active-color: var(--brand-blue);
+  --bs-btn-active-border-color: var(--brand-blue);
 }
 
 /* Op een touchscherm (gsm, tablet) bestaat "erboven hangen" niet: na een tik blijft de browser de knop als
    aangewezen zien, en dan bleef de lichtblauwe rand en tekst staan tot je ergens anders tikte. Daar krijgt een
    knop bij hover dus gewoon zijn eigen kleuren. Tijdens het tikken zelf (active) zie je de lichtblauwe rand wel. */
 @media (hover: none) {
-  .btn {
+  .btn,
+  app-root > header .btn,
+  .dialog-head .btn {
     --bs-btn-hover-bg: var(--bs-btn-bg);
     --bs-btn-hover-color: var(--bs-btn-color);
     --bs-btn-hover-border-color: var(--bs-btn-border-color);
@@ -218,7 +236,7 @@ a { color: var(--color-ink); text-underline-offset: 2px; }
 
 .form-select option:checked {
   background: var(--color-primary);
-  color: var(--color-surface);
+  color: var(--color-on-primary);
 }
 
 /* Datumveld: de kalender van de browser valt weg, het component date-picker zet er een eigen kalender
@@ -1188,8 +1206,8 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   flex: none;
   min-height: 3.5rem;
   padding: 0 var(--space-5);
-  background: var(--color-header);
-  color: var(--color-surface);
+  background: var(--brand-navy);
+  color: var(--brand-light);
   white-space: nowrap;
 }
 
@@ -1198,7 +1216,7 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  color: var(--color-surface);
+  color: var(--brand-light);
   font-size: var(--text-panel-title);
   font-weight: 600;
   /* Een lange naam wordt netjes afgekapt met ..., hij duwt de knop Sluiten nooit weg */
@@ -1219,11 +1237,6 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
 
 .dialog-head h2 + .btn {
   margin-left: auto;
-}
-
-/* Op de marineblauwe kop heeft de knop een lichte rand, zoals Uitloggen in de kop van de app */
-.dialog-head .btn {
-  --bs-btn-border-color: var(--color-surface);
 }
 
 /* In een venster is de ruimte onder een veld iets groter, zodat een veldfout nooit tegen het veld erboven
@@ -1315,6 +1328,13 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   pointer-events: none;
   background:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M4 2l8 8 8-8' fill='none' stroke='%2313294b' stroke-opacity='.55' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom 5px / 20px 10px no-repeat,
+    linear-gradient(to bottom, transparent, var(--color-surface) 72%);
+}
+
+/* Donker thema: hetzelfde pijltje, maar licht */
+:root[data-theme='dark'] .scroll-hint.has-more::after {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M4 2l8 8 8-8' fill='none' stroke='%23e3ecf8' stroke-opacity='.6' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom 5px / 20px 10px no-repeat,
     linear-gradient(to bottom, transparent, var(--color-surface) 72%);
 }
 

@@ -29,6 +29,17 @@
   --color-primary: #13294b;       /* hoofdknop, met lichte tekst */
   --color-accent: #f2705e;        /* streep onder de actieve link en het lampje in het logo */
   --color-danger: #b80c09;        /* Geblokkeerd, foutmeldingen, blokkeren en verwijderen */
+  --color-on-primary: #eef3fa;    /* tekst en icoon op een knop */
+  /* Een knop bij hover en klikken: het vlak blijft, tekst en rand worden lichtblauw */
+  --color-primary-hover-bg: #13294b;
+  --color-primary-hover-fg: #9dbdf5;
+  --color-primary-hover-border: #9dbdf5;
+
+  /* Vaste merkkleuren: de kop, de voet, de kop van een venster en het merkvlak op de loginpagina zijn in beide thema's
+     marineblauw met lichte tekst en lichtblauwe accenten. Deze 3 wisselen nooit mee met het thema. */
+  --brand-navy: #13294b;
+  --brand-light: #eef3fa;
+  --brand-blue: #9dbdf5;
 
   /* Lettertype: Public Sans van Google Fonts. Valt Google Fonts weg, dan het systeemlettertype. */
   --font-body: 'Public Sans', 'Segoe UI', system-ui, sans-serif;
@@ -91,6 +102,30 @@
   --focus-ring: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-ink);
 
   --transition: 120ms ease;
+}
+
+/* Donker thema (html data-theme="dark", zie index.html en services/theme.ts). Enkel de kleuren wisselen, de vaste
+   merkkleuren hierboven niet. Zelfde rollen als het lichte palet: een donkere pagina, kaders iets lichter met een
+   gedempt blauwe rand, lichte tekst, lichtblauwe knoppen met marineblauwe tekst. Koraal blijft het accent.
+   Contrast (WCAG 2.2, nagerekend): tekst op kader 13.2:1, op pagina 15.2:1, op een lichtblauw vlak (#3d5f94) 5.4:1,
+   knoptekst 9.5:1 (12.3:1 bij hover), knop tegen kader 8.3:1, rood op kader 6.9:1. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-page: #0a1628;
+  --color-surface: #11233f;
+  --color-ink: #e3ecf8;
+  --color-line: #3d5f94;
+  --color-primary: #9dbdf5;
+  --color-danger: #ff8a80;
+  --color-on-primary: #0a1628;
+  --color-primary-hover-bg: #c2d6f9;
+  --color-primary-hover-fg: #0a1628;
+  --color-primary-hover-border: #c2d6f9;
+  --shadow-float: 0.625rem 0.625rem 0.625rem rgb(0 0 0 / 0.45);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
 }
 
 /* Laag en breed scherm (laptop): de maat volgt de hoogte verder naar beneden, tot 12px,

@@ -48,20 +48,20 @@ import { AISLE, hall, rackRow } from '../../services/server-room-art';
   `,
   styles: [`
     svg { width: 100%; height: 100%; display: block; }
-    .room { fill: var(--color-ink); }
-    .stop-line { stop-color: var(--color-line); }
-    .stop-ink { stop-color: var(--color-ink); }
+    .room { fill: var(--brand-navy); }
+    .stop-line { stop-color: var(--brand-blue); }
+    .stop-ink { stop-color: var(--brand-navy); }
     /* De plafondlampen zoemen zacht: ze worden traag feller en weer zwakker */
-    .lamp { fill: var(--color-line); fill-opacity: 0.5; animation: hum 4s ease-in-out infinite; }
+    .lamp { fill: var(--brand-blue); fill-opacity: 0.5; animation: hum 4s ease-in-out infinite; }
     @keyframes hum { 50% { fill-opacity: 0.85; } }
-    .door { fill: var(--color-line); fill-opacity: 0.22; }
-    .glare { fill: var(--color-line); fill-opacity: 0.1; }
-    .tray, .tile { fill: none; stroke: var(--color-line); stroke-width: 0.6; stroke-opacity: 0.22; }
+    .door { fill: var(--brand-blue); fill-opacity: 0.22; }
+    .glare { fill: var(--brand-blue); fill-opacity: 0.1; }
+    .tray, .tile { fill: none; stroke: var(--brand-blue); stroke-width: 0.6; stroke-opacity: 0.22; }
     .tile { stroke-opacity: 0.12; }
     .mirror { opacity: 0.14; }
-    .rack { fill: var(--color-line); fill-opacity: 0.07; stroke: var(--color-line); stroke-opacity: 0.25; stroke-width: 0.6; }
-    .server { fill: var(--color-line); fill-opacity: 0.09; }
-    .led { fill: var(--color-line); opacity: 0.8; }
+    .rack { fill: var(--brand-blue); fill-opacity: 0.07; stroke: var(--brand-blue); stroke-opacity: 0.25; stroke-width: 0.6; }
+    .server { fill: var(--brand-blue); fill-opacity: 0.09; }
+    .led { fill: var(--brand-blue); opacity: 0.8; }
     .b7 { fill: var(--color-accent); }
 
     /* Een lampje licht kort op en dimt dan weer; elke groep met een eigen ritme en vertraging */

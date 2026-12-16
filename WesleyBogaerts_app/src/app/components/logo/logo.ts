@@ -26,7 +26,7 @@ import { Component } from '@angular/core';
     .logo { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
     .words { display: flex; flex-direction: column; }
     .name { font-weight: 700; font-size: 1.25rem; line-height: 1.1; letter-spacing: -0.01em; }
-    .mark { stroke: var(--logo-mark-color, var(--color-surface)); }
+    .mark { stroke: var(--logo-mark-color, var(--brand-light)); }
     .desk { font-weight: 400; color: var(--logo-desk-color, inherit); }
     /* De slogan is even breed als de naam: kleine hoofdletters met wat ruimte ertussen */
     .slogan { font-size: 0.5625rem; line-height: 1.3; letter-spacing: 0.06em; text-transform: uppercase; color: var(--logo-slogan-color, inherit); }

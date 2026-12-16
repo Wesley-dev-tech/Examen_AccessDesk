@@ -34,7 +34,7 @@ import { statusIcon } from '../../services/badge-format';
     .tag {
       display: inline-flex; align-items: center; gap: var(--space-2); height: var(--button-height); min-width: 0;
       padding: 0 var(--space-3); font-size: var(--button-font-size);
-      border: 1px solid var(--color-line); border-radius: var(--radius-md);
+      border: 1px solid var(--brand-blue); border-radius: var(--radius-md);
     }
     .tag fa-icon { flex: none; }
     /* Past een lange companynaam niet, dan wordt enkel die naam afgekapt met ... (de volledige naam staat in de title) */

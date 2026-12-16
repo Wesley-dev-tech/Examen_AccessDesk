@@ -1,16 +1,17 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faBars, faRightFromBracket, faXmark } from '@fortawesome/free-solid-svg-icons';
 import { Auth } from '../../services/auth';
 import { Logout } from '../../services/logout';
 import { NavLinks } from '../nav-links/nav-links';
+import { ThemeToggle } from '../theme-toggle/theme-toggle';
 
 // De navigatie in de kop. Vanaf 768px staan de links naast elkaar. Op een gsm staat er 1 knop Menu:
-// die klapt een menu open onder de kop, met de links onder elkaar, de naam met de rol en Uitloggen.
-// Het menu ligt over de pagina en sluit bij een klik op een link, bij Escape en bij Uitloggen.
+// die klapt een menu open onder de kop, met de links onder elkaar, de naam met de rol, de themaschakelaar en Uitloggen.
+// Het menu ligt over de pagina en sluit bij een klik op een link, bij een klik of tik ernaast, bij Escape en bij Uitloggen.
 @Component({
   selector: 'app-navbar',
-  imports: [FaIconComponent, NavLinks],
+  imports: [FaIconComponent, NavLinks, ThemeToggle],
   template: `
     <nav class="bar" aria-label="Hoofdmenu"><app-nav-links /></nav>
 
@@ -24,9 +25,12 @@ import { NavLinks } from '../nav-links/nav-links';
         <nav aria-label="Hoofdmenu" (click)="closeMenu()"><app-nav-links /></nav>
         <div class="account">
           <span class="who">@if (auth.avatarUrl()) { <img class="avatar" [src]="auth.avatarUrl()" alt="" width="28" height="28" /> }<span class="name">{{ auth.fullName() }}</span><span class="role">{{ auth.roleName() }}</span></span>
-          <button type="button" class="btn btn-outline" (click)="logout()">
-            <fa-icon [icon]="faRightFromBracket" /> Uitloggen
-          </button>
+          <div class="account-actions">
+            <app-theme-toggle />
+            <button type="button" class="btn btn-outline" (click)="logout()">
+              <fa-icon [icon]="faRightFromBracket" /> Uitloggen
+            </button>
+          </div>
         </div>
       </div>
     }
@@ -36,7 +40,7 @@ import { NavLinks } from '../nav-links/nav-links';
     .bar app-nav-links { display: flex; align-items: center; gap: var(--space-5); }
     .menu-button, .menu { display: none; }
     /* Op de marineblauwe kop heeft een knop een lichte rand, zoals Uitloggen */
-    .btn-outline { --bs-btn-border-color: var(--color-surface); }
+    .btn-outline { --bs-btn-border-color: var(--brand-light); }
     /* Tablet: de links staan op een eigen rij onder het logo, in het midden */
     @media (max-width: 1099.98px) {
       .bar app-nav-links { justify-content: center; }
@@ -48,26 +52,29 @@ import { NavLinks } from '../nav-links/nav-links';
       .menu {
         position: absolute; top: 100%; left: 0; right: 0; z-index: 20;
         display: flex; flex-direction: column; padding-block: var(--space-2);
-        background: var(--color-header); border-bottom: 1px solid var(--color-line);
+        background: var(--brand-navy); color: var(--brand-light); border-bottom: 1px solid var(--brand-blue);
       }
       .menu app-nav-links { display: flex; flex-direction: column; }
       /* Onder de links een lijn, dan de naam met de rol en de knop Uitloggen in het midden */
       .account {
         display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
         margin-top: var(--space-2); padding-top: var(--space-3); padding-bottom: var(--space-2);
-        border-top: 1px solid var(--color-line);
+        border-top: 1px solid var(--brand-blue);
       }
       .who { display: inline-flex; align-items: center; gap: var(--space-2); white-space: nowrap; }
+      /* De themaschakelaar en Uitloggen naast elkaar, in het midden */
+      .account-actions { display: flex; align-items: center; gap: var(--space-3); }
       .who .name { font-weight: 600; }
       /* De profielfoto, klein en rond, links van de naam */
       .who .avatar { width: 1.75rem; height: 1.75rem; border-radius: 50%; object-fit: cover; }
-      .who .role { padding-left: var(--space-2); border-left: 1px solid var(--color-line); color: var(--color-line); }
+      .who .role { padding-left: var(--space-2); border-left: 1px solid var(--brand-blue); color: var(--brand-blue); }
     }
   `]
 })
 export class Navbar implements OnInit, OnDestroy {
   auth = inject(Auth);
   private session = inject(Logout);
+  private host: HTMLElement = inject(ElementRef).nativeElement;
 
   faBars = faBars;
   faRightFromBracket = faRightFromBracket;
@@ -83,13 +90,22 @@ export class Navbar implements OnInit, OnDestroy {
     }
   };
 
-  // Escape sluit het menu
+  // Een klik of tik buiten het menu en de knop Menu sluit het menu. Wat je aantikt (een knop, een veld) werkt gewoon.
+  private onPointerdown = (event: PointerEvent) => {
+    if (this.menuOpen() && !this.host.contains(event.target as Node)) {
+      this.closeMenu();
+    }
+  };
+
+  // Escape en een klik of tik ernaast sluiten het menu
   ngOnInit() {
     document.addEventListener('keydown', this.onKeydown);
+    document.addEventListener('pointerdown', this.onPointerdown);
   }
 
   ngOnDestroy() {
     document.removeEventListener('keydown', this.onKeydown);
+    document.removeEventListener('pointerdown', this.onPointerdown);
   }
 
   // De knop Menu: het menu openen of weer sluiten
@@ -97,7 +113,7 @@ export class Navbar implements OnInit, OnDestroy {
     this.menuOpen.update(value => !value);
   }
 
-  // Het menu sluiten (na een klik op een link, bij Escape en bij Uitloggen)
+  // Het menu sluiten (na een klik op een link, een klik ernaast, bij Escape en bij Uitloggen)
   closeMenu() {
     this.menuOpen.set(false);
   }

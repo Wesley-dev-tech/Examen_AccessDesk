@@ -6,11 +6,12 @@ import { Logo } from './components/logo/logo';
 import { Auth } from './services/auth';
 import { Logout } from './services/logout';
 import { Navbar } from './components/navbar/navbar';
+import { ThemeToggle } from './components/theme-toggle/theme-toggle';
 
 // De schil van de app: de kop met het logo, het menu en de gebruiker, daaronder de pagina die de router kiest
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, FaIconComponent, Logo, Navbar],
+  imports: [RouterOutlet, RouterLink, FaIconComponent, Logo, Navbar, ThemeToggle],
   template: `
     <!-- Geïnstalleerde app op een iPhone of iPad: een marineblauwe strook achter de doorzichtige statusbalk, zodat de klok
          en de batterij altijd leesbaar zijn, ook boven de loginpagina en boven een venster. Overal elders is ze 0 hoog. -->
@@ -34,6 +35,8 @@ import { Navbar } from './components/navbar/navbar';
             <span class="name">{{ auth.fullName() }}</span>
             <span class="role">{{ auth.roleName() }}</span>
           </span>
+          <!-- Licht of donker thema, naast Uitloggen -->
+          <app-theme-toggle />
           <button type="button" class="btn btn-outline" (click)="logout()">
             <fa-icon [icon]="faRightFromBracket" /> Uitloggen
           </button>
@@ -60,16 +63,16 @@ import { Navbar } from './components/navbar/navbar';
       display: flex; align-items: center; gap: var(--space-6);
       height: calc(var(--header-height) + var(--safe-top) + var(--header-drop));
       padding: calc(var(--safe-top) + var(--header-drop)) max(var(--space-6), var(--safe-right)) 0 max(var(--space-6), var(--safe-left));
-      background: var(--color-header); color: var(--color-surface);
-      position: relative; z-index: 1; border-bottom: 1px solid var(--color-line);
+      background: var(--brand-navy); color: var(--brand-light);
+      position: relative; z-index: 1; border-bottom: 1px solid var(--brand-blue);
     }
     /* De strook achter de statusbalk (zie de template): boven alles, ook boven een venster (z-index 30) */
     .status-strip {
       position: fixed; inset: 0 0 auto; z-index: 40; height: var(--safe-top);
-      background: var(--color-header); pointer-events: none;
+      background: var(--brand-navy); pointer-events: none;
     }
     .home, .home app-logo { display: flex; }
-    .home { color: var(--color-surface); text-decoration: none; }
+    .home { color: var(--brand-light); text-decoration: none; }
     .user { display: flex; align-items: center; gap: var(--space-4); margin-left: auto; }
     /* Wie er ingelogd is: icoon, naam in het vet en de rol in lichtblauw achter een dunne lijn,
        even hoog als de knop ernaast en verticaal in het midden */
@@ -77,13 +80,13 @@ import { Navbar } from './components/navbar/navbar';
       display: inline-flex; align-items: center; gap: var(--space-2);
       height: var(--button-height); font-size: var(--button-font-size); white-space: nowrap;
     }
-    .who .line-icon { width: 1.25rem; height: 1.25rem; color: var(--color-line); }
+    .who .line-icon { width: 1.25rem; height: 1.25rem; color: var(--brand-blue); }
     .who .avatar { width: 1.75rem; height: 1.75rem; border-radius: 50%; object-fit: cover; }
     .who .name { font-weight: 600; }
-    .who .role { padding-left: var(--space-2); border-left: 1px solid var(--color-line); color: var(--color-line); }
+    .who .role { padding-left: var(--space-2); border-left: 1px solid var(--brand-blue); color: var(--brand-blue); }
     /* Uitloggen: dezelfde marineblauwe knop, met een lichte rand zodat hij zichtbaar is op de marineblauwe kop */
     .user .btn-outline {
-      --bs-btn-border-color: var(--color-surface);
+      --bs-btn-border-color: var(--brand-light);
     }
 
     /* De voet: 2 regels in het midden, marineblauw met lichte tekst zoals de kop. Hij heeft een vaste hoogte (--footer-height). */
@@ -91,7 +94,7 @@ import { Navbar } from './components/navbar/navbar';
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2);
       height: calc(var(--footer-height) + var(--safe-bottom));
       padding: 0 max(var(--space-4), var(--safe-right)) var(--safe-bottom) max(var(--space-4), var(--safe-left));
-      background: var(--color-header); color: var(--color-surface);
+      background: var(--brand-navy); color: var(--brand-light);
       font-size: var(--text-sm); text-align: center; white-space: nowrap;
     }
     footer p { margin: 0; }

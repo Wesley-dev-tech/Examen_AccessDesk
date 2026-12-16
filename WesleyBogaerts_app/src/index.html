@@ -12,6 +12,19 @@
       document.querySelector('meta[name="viewport"]').setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');
     }
   </script>
+  <!-- Licht of donker thema, meteen gezet voor de app start, zodat de pagina nooit eerst in het verkeerde thema verschijnt.
+       Een eerder gekozen thema wint, anders de instelling van het toestel. De schakelaar staat in services/theme.ts. -->
+  <script>
+    (function () {
+      var thema = null;
+      try { thema = localStorage.getItem('accessdesk.thema'); } catch (fout) { /* opslag geblokkeerd */ }
+      if (thema !== 'light' && thema !== 'dark') {
+        thema = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', thema);
+      document.documentElement.setAttribute('data-bs-theme', thema);
+    })();
+  </script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <!-- Ook als .ico en als PNG: oudere browsers, iOS (beginscherm) en Vercel (projecticoon) lezen geen SVG -->
   <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">

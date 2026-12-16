@@ -30,7 +30,7 @@ import { Auth } from '../../services/auth';
     a {
       display: inline-flex; align-items: center; gap: var(--space-2);
       padding-block: var(--space-2); border-bottom: 3px solid transparent;
-      color: var(--color-surface); font-weight: 600; text-decoration: none; white-space: nowrap;
+      color: var(--brand-light); font-weight: 600; text-decoration: none; white-space: nowrap;
     }
     a.active { border-bottom-color: var(--color-accent); }
     /* Gsm, in het uitklapmenu: elke link een rij van dezelfde hoogte, de koraal streep links van de actieve link */

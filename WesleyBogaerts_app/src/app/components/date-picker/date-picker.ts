@@ -70,7 +70,7 @@ function toIso(year: number, month: number, day: number): string {
     .day { height: 2rem; }
     .other { opacity: 0.45; }
     .today { box-shadow: inset 0 0 0 1px var(--color-ink); }
-    .chosen, .chosen:hover { background: var(--color-primary); color: var(--color-surface); font-weight: 600; opacity: 1; }
+    .chosen, .chosen:hover { background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; opacity: 1; }
     .foot { display: flex; justify-content: center; margin-top: var(--space-3); }
   `]
 })
