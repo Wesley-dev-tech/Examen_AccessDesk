@@ -33,7 +33,7 @@ import { ClientFilter } from '../../services/client-filter';
                     [disabled]="filter.currentPage() === filter.pageCount()" title="Volgende pagina" aria-label="Volgende pagina">
               <fa-icon [icon]="faChevronRight" /></button></li>
       </ul>
-      <span class="pager-info">{{ filter.from() }} - {{ filter.to() }} van {{ filter.filtered().length }} clients</span>
+      <span class="pager-info">{{ filter.from() }}-{{ filter.to() }} van {{ filter.filtered().length }} clients</span>
     </div>
   `
 })

@@ -33,7 +33,7 @@ import { InfrastructureView } from '../../services/infrastructure-view';
                     [disabled]="view.currentPage() === view.pageCount()" title="Volgende pagina" aria-label="Volgende pagina">
               <fa-icon [icon]="faChevronRight" /></button></li>
       </ul>
-      <span class="pager-info">{{ view.from() }} - {{ view.to() }} van {{ view.filtered().length }} {{ view.current().many }}</span>
+      <span class="pager-info">{{ view.from() }}-{{ view.to() }} van {{ view.filtered().length }} {{ view.current().many }}</span>
     </div>
   `
 })

@@ -7,6 +7,7 @@ import { ClientFields } from '../client-fields/client-fields';
 import { ClientCompanyField } from '../client-company-field/client-company-field';
 import { ClientPasswordField } from '../client-password-field/client-password-field';
 import { ClientFormFoot } from '../client-form-foot/client-form-foot';
+import { ScrollHint } from '../../directives/scroll-hint';
 
 // Het venster boven de lijst met clients: een nieuwe client aanmaken of de gekozen client aanpassen.
 // Een nieuwe client krijgt een wachtwoord; bij het aanpassen is dat veld er niet (de API wijzigt het niet).
@@ -14,7 +15,7 @@ import { ClientFormFoot } from '../client-form-foot/client-form-foot';
 // De lijst erachter verandert niet.
 @Component({
   selector: 'app-client-form',
-  imports: [FaIconComponent, ClientFields, ClientCompanyField, ClientPasswordField, ClientFormFoot],
+  imports: [FaIconComponent, ClientFields, ClientCompanyField, ClientPasswordField, ClientFormFoot, ScrollHint],
   template: `
     <div class="overlay">
       <form class="dialog small" role="dialog" aria-modal="true" aria-labelledby="client-dialog-title"
@@ -27,7 +28,7 @@ import { ClientFormFoot } from '../client-form-foot/client-form-foot';
           </button>
         </header>
 
-        <div class="dialog-body">
+        <div class="dialog-body" appScrollHint>
           <section class="dialog-section stack fields" [class.editing]="draft.editing() !== null">
             <app-client-fields />
             <app-client-company-field class="field company" />

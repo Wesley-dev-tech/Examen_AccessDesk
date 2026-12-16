@@ -10,6 +10,7 @@ import { BadgeownerPersonForm } from '../badgeowner-person-form/badgeowner-perso
 import { BadgeownerBadgeForm } from '../badgeowner-badge-form/badgeowner-badge-form';
 import { BadgeownerRooms } from '../badgeowner-rooms/badgeowner-rooms';
 import { BadgeownerFoot } from '../badgeowner-foot/badgeowner-foot';
+import { ScrollHint } from '../../directives/scroll-hint';
 
 // Het venster "Bekijken" van 1 badgeowner, boven de lijst: de kop met de naam, de company en de status, in het
 // midden de delen Persoon, Badge en Serverruimtes en onderaan de voet met de melding en de knoppen.
@@ -18,13 +19,13 @@ import { BadgeownerFoot } from '../badgeowner-foot/badgeowner-foot';
 // Het detail wordt elke 5 seconden opnieuw opgehaald.
 @Component({
   selector: 'app-badgeowner-dialog',
-  imports: [FaIconComponent, BadgeownerHead, BadgeownerPersonForm, BadgeownerBadgeForm, BadgeownerRooms, BadgeownerFoot],
+  imports: [FaIconComponent, BadgeownerHead, BadgeownerPersonForm, BadgeownerBadgeForm, BadgeownerRooms, BadgeownerFoot, ScrollHint],
   template: `
     <div class="overlay">
       @if (store.detail()) {
         <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" (submit)="save($event)" novalidate>
           <app-badgeowner-head />
-          <div class="dialog-body">
+          <div class="dialog-body" appScrollHint>
             <app-badgeowner-person-form />
             <app-badgeowner-badge-form />
             <app-badgeowner-rooms />

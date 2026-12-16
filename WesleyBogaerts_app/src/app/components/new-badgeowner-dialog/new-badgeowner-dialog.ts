@@ -8,13 +8,14 @@ import { NewBadgeownerDraft } from '../../services/new-badgeowner-draft';
 import { NewPersonPanel } from '../new-person-panel/new-person-panel';
 import { NewBadgePanel } from '../new-badge-panel/new-badge-panel';
 import { NewRoomsPanel } from '../new-rooms-panel/new-rooms-panel';
+import { ScrollHint } from '../../directives/scroll-hint';
 
 // Het venster "Nieuwe badgeowner" (superadmin, NOC en client), boven de lijst: de delen Persoon, Badge en
 // Serverruimtes en onderaan de voet met de knoppen en erboven de foutmelding. De delen delen hun gegevens via
 // NewBadgeownerDraft. Sluiten kan met de knoppen Sluiten en Annuleren of met Escape.
 @Component({
   selector: 'app-new-badgeowner-dialog',
-  imports: [FaIconComponent, NewPersonPanel, NewBadgePanel, NewRoomsPanel],
+  imports: [FaIconComponent, NewPersonPanel, NewBadgePanel, NewRoomsPanel, ScrollHint],
   template: `
     <div class="overlay">
       <form class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" (submit)="save($event)" novalidate>
@@ -22,7 +23,7 @@ import { NewRoomsPanel } from '../new-rooms-panel/new-rooms-panel';
           <h2 id="dialog-title">Nieuwe badgeowner</h2>
           <button type="button" class="btn btn-outline" (click)="close()"><fa-icon [icon]="faXmark" /> Sluiten</button>
         </header>
-        <div class="dialog-body">
+        <div class="dialog-body" appScrollHint>
           <app-new-person-panel />
           <app-new-badge-panel />
           <app-new-rooms-panel />

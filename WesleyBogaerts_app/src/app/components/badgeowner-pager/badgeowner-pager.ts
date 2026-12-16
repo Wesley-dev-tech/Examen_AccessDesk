@@ -35,7 +35,7 @@ import { BadgeownerFilter } from '../../services/badgeowner-filter';
                     [title]="filter.currentPage() === filter.pageCount() ? 'Je bent al op de laatste pagina' : 'Volgende pagina'">
               <fa-icon [icon]="faChevronRight" /></button></li>
       </ul>
-      <span class="pager-info">{{ filter.from() }} - {{ filter.to() }} van {{ filter.filtered().length }} {{ filter.filtered().length === 1 ? 'badgeowner' : 'badgeowners' }}</span>
+      <span class="pager-info">{{ filter.from() }}-{{ filter.to() }} van {{ filter.filtered().length }} {{ filter.filtered().length === 1 ? 'badgeowner' : 'badgeowners' }}</span>
     </div>
   `
 })

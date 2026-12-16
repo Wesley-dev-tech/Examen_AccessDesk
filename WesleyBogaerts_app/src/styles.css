@@ -35,13 +35,19 @@ h2 { font-size: var(--text-lg); font-weight: 600; }
 
 a { color: var(--color-ink); text-underline-offset: 2px; }
 
-/* Focus: altijd dezelfde ring, ook op knoppen en invoervelden */
+/* Focus: altijd dezelfde ring, ook op knoppen en invoervelden.
+   Een keuzelijst krijgt de ring enkel als je er met het toetsenbord naartoe gaat (:focus-visible). Tik je er op
+   een gsm op en kies je iets, dan blijft ze gefocust; zonder deze regel bleef de ring er dan rond staan. */
 :focus-visible,
 .btn:focus-visible,
 .form-control:focus,
-.form-select:focus {
+.form-select:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
+}
+
+.form-select:focus:not(:focus-visible) {
+  box-shadow: none;
 }
 
 /* Knoppen: overal dezelfde maat (36px hoog en 14px tekst op een laptop), nooit uitgerekt */
@@ -76,6 +82,17 @@ a { color: var(--color-ink); text-underline-offset: 2px; }
   --bs-btn-active-bg: var(--color-primary);
   --bs-btn-active-color: var(--color-line);
   --bs-btn-active-border-color: var(--color-line);
+}
+
+/* Op een touchscherm (gsm, tablet) bestaat "erboven hangen" niet: na een tik blijft de browser de knop als
+   aangewezen zien, en dan bleef de lichtblauwe rand en tekst staan tot je ergens anders tikte. Daar krijgt een
+   knop bij hover dus gewoon zijn eigen kleuren. Tijdens het tikken zelf (active) zie je de lichtblauwe rand wel. */
+@media (hover: none) {
+  .btn {
+    --bs-btn-hover-bg: var(--bs-btn-bg);
+    --bs-btn-hover-color: var(--bs-btn-color);
+    --bs-btn-hover-border-color: var(--bs-btn-border-color);
+  }
 }
 
 /* Klikbaar of niet zie je overal aan hetzelfde: wat je kan aanklikken heeft een gevuld vlak (marineblauw voor
@@ -861,21 +878,47 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   list-style: none;
 }
 
-/* Een knop met een paginanummer of een pijl: vierkant, even hoog als elke andere knop */
+
+
+/* Elke knop van de paginering is een vierkant van dezelfde maat, ook de pijlen */
 .pager .btn-page {
-  min-width: var(--button-height);
-  padding-inline: var(--space-2);
+  width: var(--button-height);
+  padding-inline: 0;
 }
 
-/* De pagina waar je bent: lichtblauwe tekst en rand, zoals een knop die je aanwijst */
+/* De pagina waar je bent: een gekozen keuze, dus een lichtblauw vlak met marineblauwe vette tekst (zoals elke
+   keuze in de app). Zo zie je ze meteen en lijkt ze niet op een knop die je aanwijst. */
 .pager .btn-page.current {
-  --bs-btn-color: var(--color-line);
+  --bs-btn-bg: var(--color-line);
+  --bs-btn-color: var(--color-ink);
   --bs-btn-border-color: var(--color-line);
+  --bs-btn-hover-bg: var(--color-line);
+  --bs-btn-hover-color: var(--color-ink);
+  --bs-btn-hover-border-color: var(--color-line);
+  --bs-btn-active-bg: var(--color-line);
+  --bs-btn-active-color: var(--color-ink);
+  --bs-btn-active-border-color: var(--color-line);
+  font-weight: 700;
+  cursor: default;
 }
 
 .pager .pager-info {
   grid-column: 3;
   justify-self: end;
+}
+
+/* Gsm: de knoppen van de paginering en de keuzelijst Per pagina zijn 44 pixels hoog, de maat waarop je met een
+   vinger makkelijk tikt. Elke knop blijft een vierkant, en de rij met de knoppen en de rij met Per pagina zijn
+   dan ongeveer even breed, zodat ze netjes onder elkaar in het midden staan. */
+@media (max-width: 767.98px) {
+  .pager {
+    --button-height: 2.75rem;
+    row-gap: var(--space-4);
+  }
+
+  .pager .btn-page {
+    font-size: var(--text-sm);
+  }
 }
 
 /* Smaller dan 1200px wordt elke rij een lijst met het label links en de waarde rechts op dezelfde regel.
@@ -1052,16 +1095,30 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   justify-content: center;
   padding: var(--space-4);
   background: rgb(19 41 75 / 0.6);
+  /* Scrol je tot het einde van het venster, dan schuift de pagina erachter niet verder */
+  overscroll-behavior: contain;
+}
+
+/* Is er een venster open, dan staat de pagina erachter stil: enkel de inhoud van het venster schuift.
+   Op html en body allebei, want op een iPhone schuift anders toch de pagina mee. */
+html:has(.overlay),
+body:has(.overlay) {
+  overflow: hidden;
 }
 
 .dialog {
   display: flex;
   flex-direction: column;
   width: min(100%, 60rem);
-  max-height: 100%;
+  /* Nooit hoger dan 85% van het scherm (dvh: het zichtbare deel, ook als de adresbalk van een gsm in- of
+     uitklapt). Past de inhoud niet, dan schuift ze binnen het venster. */
+  max-height: min(100%, 85dvh);
   background: var(--color-surface);
-  border: 1px solid var(--color-line);
+  /* Geen rand: een lichtblauwe lijn liep anders als een losse streep rond de marineblauwe kop. Een zachte schaduw
+     houdt het venster los van de gedimde pagina erachter. */
+  border: 0;
   border-radius: var(--radius-md);
+  box-shadow: 0 1rem 2.5rem rgb(19 41 75 / 0.35);
   overflow: hidden;
 }
 
@@ -1083,10 +1140,20 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
 
 /* De titel staat op de marineblauwe kop, dus in de lichte kleur (anders is hij onzichtbaar) */
 .dialog-head h2 {
+  flex: 1 1 auto;
+  min-width: 0;
   margin: 0;
   color: var(--color-surface);
   font-size: var(--text-panel-title);
   font-weight: 600;
+  /* Een lange naam wordt netjes afgekapt met ..., hij duwt de knop Sluiten nooit weg */
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* De knop Sluiten krimpt nooit en staat altijd helemaal rechts */
+.dialog-head .btn {
+  flex: none;
 }
 
 /* Extra info in de kop (bv. de status of de company) schuift met de knop Sluiten naar rechts */
@@ -1117,6 +1184,8 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   min-height: 0;
   padding: var(--space-4) var(--space-5);
   overflow-y: auto;
+  /* Aan het einde van de inhoud stopt het schuiven hier: het gaat niet verder naar de pagina erachter */
+  overscroll-behavior: contain;
 }
 
 /* De velden van een venster in 2 kolommen. Onder elk veld is er vaste ruimte voor zijn fout: het venster
@@ -1167,9 +1236,36 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   padding-right: var(--space-4);
 }
 
-/* Hetzelfde voor het venster zelf, als de inhoud op een laag scherm niet past */
+/* Het venster zelf, als de inhoud niet past: zoals in Bloei een smalle schuifbalk in een halfdoorzichtige
+   marineblauwe tint, op een doorzichtige baan. Hij krijgt een eigen strook, zodat hij nooit over de velden ligt. */
 .dialog-body {
   scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-primary) 35%, transparent) transparent;
+}
+
+/* De aanwijzing dat de inhoud van een venster verder loopt (directives/scroll-hint.ts), zoals in Bloei: zolang er nog
+   iets onder de rand staat, vervagen de onderste 44 px naar de kleur van het venster en staat er een pijltje naar beneden
+   in het midden. Het vlak neemt zelf geen plaats in (de negatieve marge, ook voor de ruimte tussen de delen), dus het
+   venster wordt er niet hoger door. Je kan er doorheen tikken (pointer-events: none); enkel het pijltje zelf schuift verder. */
+.scroll-hint.has-more::after {
+  content: '';
+  display: block;
+  flex: none;
+  position: sticky;
+  /* Een plakkend vlak blijft binnen de binnenmarge van het vak; -16 px zet het tegen de echte onderrand */
+  bottom: calc(var(--space-4) * -1);
+  height: 44px;
+  margin-top: calc(-44px - var(--space-4));
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M4 2l8 8 8-8' fill='none' stroke='%2313294b' stroke-opacity='.55' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center bottom 5px / 20px 10px no-repeat,
+    linear-gradient(to bottom, transparent, var(--color-surface) 72%);
+}
+
+/* Met de muis op het pijltje: een handje, zodat je ziet dat je erop kan klikken */
+.scroll-hint.on-arrow {
+  cursor: pointer;
 }
 
 /* De titel van een deel: klein, in hoofdletters, met de koraalkleurige lijn eronder zoals de koppen van een tabel */
@@ -1217,14 +1313,15 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
 
 /* Op een gsm: het venster neemt niet de hele breedte, links en rechts blijft de gedimde pagina zichtbaar */
 @media (max-width: 767.98px) {
-  .overlay {
-    padding: var(--space-5) var(--space-4);
-  }
-
   .dialog-head,
   .dialog-body,
   .dialog-foot {
     padding-inline: var(--space-3);
+  }
+
+  /* De kop: evenveel ruimte boven als onder, in elk venster even hoog */
+  .dialog-head {
+    padding-block: var(--space-3);
   }
 
   /* De velden onder elkaar */
@@ -1232,7 +1329,30 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Zoals de pop-ups van Bloei: een kader met 16 px ruimte rondom, precies in het midden van het scherm.
+     Het venster is nooit hoger dan 75% van het scherm: de kop en de knoppen staan vast, enkel de inhoud ertussen schuift. */
+  .overlay {
+    padding: var(--space-4);
+  }
 
+  .dialog {
+    max-height: min(100%, 75dvh);
+  }
+
+  /* Eén scrollgebied per venster, zoals in Bloei: een lijst of tabel in een deel (bv. de serverruimtes) heeft op
+     een gsm geen eigen hoogte en schuifbalk meer, ze schuift gewoon mee met de rest van de inhoud */
+  .dialog-section .table-scroll,
+  .dialog-section .scroll-list {
+    height: auto;
+    overflow: visible;
+    padding-right: 0;
+    scrollbar-gutter: auto;
+  }
+
+  /* De voet iets lager: boven de knoppen blijft de ruimte voor de melding, eronder minder lege ruimte */
+  .dialog-foot {
+    padding-bottom: var(--space-4);
+  }
 }
 
 /* Gsm: alle knoppen even groot en in het midden. Een knop in een kaart, een venster, de kop van een kader of
@@ -1264,6 +1384,26 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   .data-table .row-actions .btn,
   .filter-toggle {
     min-width: 5.5rem;
+  }
+}
+
+/* Gsm tot 440 px breed: de knoppen onderaan een venster (bv. Blokkeren, Verwijderen en Opslaan) staan altijd op
+   1 regel. Ze tonen dan enkel hun woord, zonder icoon, met iets minder ruimte ertussen; zo passen er 3 naast elkaar. */
+@media (max-width: 439.98px) {
+  /* De voet zelf blijft over de volle breedte van het venster (met de lijn erboven), de knoppen erin staan in het midden */
+  .dialog-foot {
+    justify-self: stretch;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+  }
+
+  .dialog-foot .btn {
+    min-width: 0;
+    padding-inline: var(--space-3);
+  }
+
+  .dialog-foot .btn fa-icon {
+    display: none;
   }
 }
 

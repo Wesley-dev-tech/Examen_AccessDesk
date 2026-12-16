@@ -4,6 +4,7 @@ import { faCircleExclamation, faPlus, faXmark } from '@fortawesome/free-solid-sv
 import { InfrastructureView } from '../../services/infrastructure-view';
 import { InfrastructureDraft } from '../../services/infrastructure-draft';
 import { InfrastructureDialogFields } from '../infrastructure-dialog-fields/infrastructure-dialog-fields';
+import { ScrollHint } from '../../directives/scroll-hint';
 
 // Het venster boven de lijst om een datacenter, zaal, serverruimte of company toe te voegen.
 // De kop zegt wat je toevoegt, in het midden staan de velden, onderaan in het midden Annuleren en Toevoegen
@@ -11,7 +12,7 @@ import { InfrastructureDialogFields } from '../infrastructure-dialog-fields/infr
 // Het venster sluit met Sluiten, Annuleren, de toets Escape en na het toevoegen. De lijst erachter verandert niet.
 @Component({
   selector: 'app-infrastructure-dialog',
-  imports: [FaIconComponent, InfrastructureDialogFields],
+  imports: [FaIconComponent, InfrastructureDialogFields, ScrollHint],
   template: `
     <div class="overlay">
       <form class="dialog small" role="dialog" aria-modal="true" aria-labelledby="infrastructure-dialog-title"
@@ -24,7 +25,7 @@ import { InfrastructureDialogFields } from '../infrastructure-dialog-fields/infr
           </button>
         </header>
 
-        <div class="dialog-body">
+        <div class="dialog-body" appScrollHint>
           <app-infrastructure-dialog-fields />
         </div>
 
