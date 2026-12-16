@@ -161,6 +161,7 @@ Every error is JSON in the form `{ "error": "..." }`. The messages themselves ar
 | DELETE | `/server-rooms/:id` | superadmin | none (the access to that room goes with it) | 204, 401, 403, 404 |
 | GET | `/scanner/check?badge=&room=` | scanner token or superadmin | none | 200, 400, 401, 404 |
 | POST | `/contact` | logged in | `fullName`, `email`, `message` | 200, 400, 401, 502 |
+| GET | `/health` | everyone | none (checks that the API reaches the database) | 200, 500 |
 | GET | `/cron/reset` | Vercel Cron with `CRON_SECRET` | none (resets the test data) | 200, 401 |
 
 Good to know:
