@@ -58,8 +58,8 @@ import { Navbar } from './components/navbar/navbar';
     /* De kop: marineblauw met lichte tekst. Logo links, het menu ernaast, de gebruiker rechts. */
     header {
       display: flex; align-items: center; gap: var(--space-6);
-      height: calc(var(--header-height) + var(--safe-top));
-      padding: var(--safe-top) max(var(--space-6), var(--safe-right)) 0 max(var(--space-6), var(--safe-left));
+      height: calc(var(--header-height) + var(--safe-top) + var(--header-drop));
+      padding: calc(var(--safe-top) + var(--header-drop)) max(var(--space-6), var(--safe-right)) 0 max(var(--space-6), var(--safe-left));
       background: var(--color-header); color: var(--color-surface);
       position: relative; z-index: 1; border-bottom: 1px solid var(--color-line);
     }
@@ -98,7 +98,7 @@ import { Navbar } from './components/navbar/navbar';
     /* De inhoud vult de ruimte tussen de kop en de voet; is een pagina langer, dan schuift ze daartussen */
     main {
       position: relative; z-index: 1; overflow: auto;
-      height: calc(100dvh - var(--header-height) - var(--footer-height) - var(--safe-top) - var(--safe-bottom));
+      height: calc(100dvh - var(--header-height) - var(--footer-height) - var(--safe-top) - var(--header-drop) - var(--safe-bottom));
       padding: var(--space-4) max(clamp(1.5rem, 4vw, 5rem), var(--safe-right)) var(--space-4) max(clamp(1.5rem, 4vw, 5rem), var(--safe-left));
     }
     main.full { height: 100dvh; padding: 0; }
@@ -108,7 +108,7 @@ import { Navbar } from './components/navbar/navbar';
     @media (max-width: 1099.98px) {
       /* De kop blijft bovenaan staan als de pagina schuift (sticky), boven de pagina en onder een venster (z-index 30) */
       header { position: sticky; top: 0; z-index: 20; flex-wrap: wrap; height: auto; gap: 0 var(--space-3);
-               padding: calc(var(--space-3) + var(--safe-top)) max(var(--space-4), var(--safe-right)) 0 max(var(--space-4), var(--safe-left)); }
+               padding: calc(var(--space-3) + var(--safe-top) + var(--header-drop)) max(var(--space-4), var(--safe-right)) 0 max(var(--space-4), var(--safe-left)); }
       app-navbar { order: 3; width: 100%; }
       .who { display: none; }
       main { z-index: auto; height: auto; min-height: calc(100dvh - 7rem - var(--footer-height));

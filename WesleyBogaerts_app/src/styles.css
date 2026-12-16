@@ -23,6 +23,11 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+
+  /* iOS 26 legt onder de statusbalk een vervaging die ongeveer 24 px verder reikt dan de statusbalk zelf. In de
+     geïnstalleerde app zakt de kop (en de bovenrand van een venster) daarom 24 px extra, zodat het logo en de knoppen
+     scherp blijven. min() houdt dit op 0 waar er geen statusbalk is (browser, desktop, Android). */
+  --header-drop: min(calc(var(--safe-top) * 100), 24px);
 }
 
 /* Alles schaalt mee met het scherm: alle maten in de app zijn rem, 1rem volgt --root-size */
@@ -1137,7 +1142,7 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   align-items: center;
   justify-content: center;
   /* 16 px rondom, plus de veilige zones: een venster komt nooit onder de statusbalk of de home-balk */
-  padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
+  padding: calc(var(--space-4) + var(--safe-top) + var(--header-drop)) calc(var(--space-4) + var(--safe-right))
            calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
   background: rgb(19 41 75 / 0.6);
   /* Scrol je tot het einde van het venster, dan schuift de pagina erachter niet verder */
@@ -1382,7 +1387,7 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   /* Zoals de pop-ups van Bloei: een kader met 16 px ruimte rondom, precies in het midden van het scherm.
      Het venster is nooit hoger dan 75% van het scherm: de kop en de knoppen staan vast, enkel de inhoud ertussen schuift. */
   .overlay {
-    padding: calc(var(--space-4) + var(--safe-top)) calc(var(--space-4) + var(--safe-right))
+    padding: calc(var(--space-4) + var(--safe-top) + var(--header-drop)) calc(var(--space-4) + var(--safe-right))
              calc(var(--space-4) + var(--safe-bottom)) calc(var(--space-4) + var(--safe-left));
   }
 
