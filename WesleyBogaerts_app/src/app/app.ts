@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, afterNextRender, inject } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { faRightFromBracket } from '@fortawesome/free-solid-svg-icons';
@@ -112,6 +112,23 @@ export class App {
   private session = inject(Logout);
 
   faRightFromBracket = faRightFromBracket;
+
+  // Werk je met het toetsenbord (Tab of de pijltjes), dan krijgt <html> de klasse keyboard; tik of klik je, dan gaat ze weg.
+  // Op een touchscherm toont styles.css de focusring enkel met die klasse. Zo blijft er op een gsm geen rand staan
+  // rond een knop, een filter of een veld waarop je net tikte, maar ziet wie met een toetsenbord werkt altijd waar hij is.
+  // Gewone letters tellen niet mee: die tik je op een gsm ook, met het schermtoetsenbord.
+  constructor() {
+    afterNextRender(() => {
+      const html = document.documentElement;
+      const navigationKeys = ['Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
+      document.addEventListener('keydown', (event) => {
+        if (navigationKeys.includes(event.key)) {
+          html.classList.add('keyboard');
+        }
+      }, true);
+      document.addEventListener('pointerdown', () => html.classList.remove('keyboard'), true);
+    });
+  }
 
   // De knop Uitloggen in de kop
   async logout() {

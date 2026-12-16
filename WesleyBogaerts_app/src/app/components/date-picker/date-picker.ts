@@ -51,7 +51,7 @@ function toIso(year: number, month: number, day: number): string {
       border-radius: var(--radius-sm); background: transparent; color: var(--color-ink); cursor: pointer;
     }
     .open .line-icon { width: 1.25rem; height: 1.25rem; }
-    .open:hover, .nav:hover, .day:hover { background: var(--color-line); }
+    @media (hover: hover) { .open:hover, .nav:hover, .day:hover { background: var(--color-line); } }
     .open:focus-visible, .nav:focus-visible, .day:focus-visible { outline: none; box-shadow: var(--focus-ring); }
     /* De kalender zweeft boven de pagina, zoals de lijst van een keuzelijst */
     .calendar {

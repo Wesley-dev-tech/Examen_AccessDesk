@@ -43,8 +43,8 @@ import { statusIcon } from '../../services/badge-format';
     .tag:not(.company) { flex: none; }
     /* Geblokkeerd in het koraal van het accent: dat blijft leesbaar op de marineblauwe kop */
     .tag.blocked { color: var(--color-accent); border-color: var(--color-accent); }
-    /* Gsm: de naam alleen op de eerste regel. Eronder de company, de status en de knop Sluiten op 1 regel,
-       in het midden, met overal dezelfde ruimte ertussen. */
+    /* Gsm: de naam alleen op de eerste regel, in het midden. Eronder de company, de status en de knop Sluiten op 1 regel,
+       ook in het midden, met overal dezelfde ruimte ertussen. */
     /* Een raster: de naam over de volle breedte, eronder de labels (die mogen krimpen) en de knop (die nooit krimpt),
        samen in het midden. De lege kolommen links en rechts zijn even breed en houden de rij in het midden. */
     @media (max-width: 767.98px) {
@@ -52,7 +52,7 @@ import { statusIcon } from '../../services/badge-format';
         display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, max-content) auto minmax(0, 1fr);
         align-items: center; row-gap: var(--space-2); column-gap: 0;
       }
-      .dialog-head h2 { grid-column: 1 / -1; }
+      .dialog-head h2 { grid-column: 1 / -1; text-align: center; }
       .info { grid-column: 2; margin-left: 0; }
       /* De ruimte tussen de labels en Sluiten is een marge op de knop (geen kolomruimte), anders kregen de lege
          kolommen ook ruimte en was er minder plaats voor de labels */

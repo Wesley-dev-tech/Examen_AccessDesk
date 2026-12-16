@@ -50,6 +50,23 @@ a { color: var(--color-ink); text-underline-offset: 2px; }
   box-shadow: none;
 }
 
+/* Op een touchscherm (gsm, tablet) geen focusring na een tik: Safari op een iPhone toont ze anders soms ook na een tik
+   en dan bleef er een rand staan rond een knop, een filter of een veld. Werk je er met een toetsenbord (Tab of de
+   pijltjes), dan krijgt <html> de klasse keyboard (app.ts) en zie je de ring wel, zodat je altijd weet waar je bent. */
+@media (hover: none) {
+  html:not(.keyboard) :focus,
+  html:not(.keyboard) :focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
+  /* Een automatisch ingevuld veld houdt wel zijn lichte binnenschaduw: die verbergt de gekleurde achtergrond van de browser
+     (apart, want een browser die -webkit-autofill niet kent, slaat de hele regel over) */
+  html:not(.keyboard) .form-control:-webkit-autofill:focus {
+    box-shadow: 0 0 0 100px var(--color-surface) inset !important;
+  }
+}
+
 /* Knoppen: overal dezelfde maat (36px hoog en 14px tekst op een laptop), nooit uitgerekt */
 .btn {
   display: inline-flex;
@@ -546,11 +563,17 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   cursor: pointer;
 }
 
-/* Aanwijzen of met het toetsenbord kiezen: de rand wordt marineblauw */
-.tabs .tab:hover,
+/* Aanwijzen of met het toetsenbord kiezen: de rand wordt marineblauw. Aanwijzen enkel met een echte muis: een
+   gsm houdt die stijl na een tik vast en dan blijft de rand staan. */
 .tabs .tab:focus-visible {
   border-color: var(--color-primary);
   outline: none;
+}
+
+@media (hover: hover) {
+  .tabs .tab:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 /* Het gekozen tabblad: koraal streep bovenaan, geen lijn onderaan en 1px over de rand van het kader eronder */
@@ -767,9 +790,11 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   border-bottom: 1px solid var(--color-line);
 }
 
-/* De rij die je aanwijst krijgt een zweem lichtblauw */
-.data-table tbody tr:hover {
-  background: rgb(157 189 245 / 0.25);
+/* De rij die je aanwijst krijgt een zweem lichtblauw (enkel met een muis, op een gsm zou die na een tik blijven) */
+@media (hover: hover) {
+  .data-table tbody tr:hover {
+    background: rgb(157 189 245 / 0.25);
+  }
 }
 
 /* De knoppen van een rij staan rechts, altijd dezelfde knoppen in dezelfde volgorde */
