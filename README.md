@@ -16,7 +16,7 @@ Feedback from the teacher (translated from Dutch):
 
 > What creativity! The animated 3D SVG server aisle on the screen! Wow ;) Time to rest and let it all sink in now ;) you have earned it. Enjoy the holidays and see you next year!
 
-The exact version that was handed in is kept under the Git tag `exam-2026-12-09`.
+The exam version as it was graded (MySQL, before the move to Supabase and Vercel) is commit [`6c5ff63`](https://github.com/Wesley-dev-tech/Examen_AccessDesk/tree/6c5ff6315d5d2a595ce8c7531ce20d8c9401f0df).
 
 ## Log in to the live demo
 
