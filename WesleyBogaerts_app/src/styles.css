@@ -1195,6 +1195,17 @@ input[type='date'].form-control::-webkit-calendar-picker-indicator {
   overflow: hidden;
 }
 
+/* Donker thema: een schaduw zie je op een donkere pagina nauwelijks. Daar krijgt het venster dezelfde rand als elk
+   kader in het donkere thema, en de pagina erachter wordt sterker gedimd, zodat het venster er duidelijk los van staat. */
+:root[data-theme='dark'] .overlay {
+  background: rgb(2 7 16 / 0.78);
+}
+
+:root[data-theme='dark'] .dialog {
+  border: 1px solid var(--color-line);
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.5);
+}
+
 .dialog.small {
   width: min(100%, 36rem);
 }
