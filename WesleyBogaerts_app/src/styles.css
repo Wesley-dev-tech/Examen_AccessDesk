@@ -26,20 +26,26 @@
 }
 
 /* Alles schaalt mee met het scherm: alle maten in de app zijn rem, 1rem volgt --root-size */
-/* De achtergrond van het venster zelf is marineblauw, zoals de kop. Een iPhone (iOS 26) legt in de geïnstalleerde app een
-   zachte waas over de bovenkant van de pagina, achter de klok en de batterij, in de kleur van deze achtergrond. Was die
-   licht, dan stond er een witte balk bovenaan. De pagina zelf (body) blijft licht en vult altijd minstens het hele scherm. */
+/* html en body zijn marineblauw, zoals de kop. Safari (iOS 26) legt achter de klok en de batterij een waas, in de
+   achtergrondkleur van body. Was die licht, dan stond er in de geïnstalleerde app een witte balk bovenaan.
+   De lichte kleur van de pagina staat op app-root: die vult altijd minstens het hele scherm, dus het marineblauw
+   zie je enkel in die waas en als je de pagina voorbij de rand trekt. */
 html {
   font-size: var(--root-size);
   background-color: var(--color-header);
 }
 
 body {
-  min-height: 100dvh;
   font-family: var(--font-body);
   font-size: var(--text-base);
-  background: var(--color-page);
+  background: var(--color-header);
   color: var(--color-ink);
+}
+
+app-root {
+  display: block;
+  min-height: 100dvh;
+  background: var(--color-page);
 }
 
 h1 { font-size: var(--text-xl); font-weight: 700; }
